@@ -18,7 +18,7 @@ window.PROFILE = {
     portfolio: "https://linktr.ee/drboda",
     behance: "https://www.behance.net/drboda3",
     linkedin: "https://www.linkedin.com/in/drboda3",
-    github: "https://github.com/drboda3-arch",
+    github: "https://github.com/drboda3",
     cv: "https://drive.google.com/file/d/1BMMD9IqWm8ThFSM7T1Pc2DWvUB2htyfS/view?usp=sharing"
   },
   summary:
