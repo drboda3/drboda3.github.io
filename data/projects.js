@@ -35,30 +35,23 @@ window.PROJECTS = [
     tags: ["Real Estate", "Brand Identity", "Social Media"]
   },
   {
-    slug: "new-brand-identity-social",
+    slug: "al-jamia-al-shariya",
     collection: "brand",
-    category: "Brand Identity",
-    eyebrow: "Identity & social media",
-    title: "Social Media | Brand Identity | NEW BRAND",
-    arabic: "نيو براند",
-    year: "2025",
-    role: "Brand Identity Designer",
-    market: "Egypt",
-    image: "https://mir-s3-cdn-cf.behance.net/projects/max_808/6c68cf211817889.Y3JvcCwxNDk5LDExNzMsMCww.png",
-    galleryMode: "grid",
+    category: "Social Media",
+    eyebrow: "Social media campaign",
+    title: "Social Media Designs — الجمعية الشرعية بالمحلة الكبرى",
+    arabic: "الجمعية الشرعية بالمحلة الكبرى",
+    year: "2026",
+    role: "Senior Graphic Designer",
+    market: "El-Mahalla, Egypt",
+    image: "https://mir-s3-cdn-cf.behance.net/projects/max_808/1d9881259627877.Y3JvcCwyODc2LDIyNTAsNjQsMA.jpg",
+    galleryMode: "strip",
     gallery: [
-      "assets/projects/new-brand-identity-social/01.jpg",
-      "assets/projects/new-brand-identity-social/02.jpg",
-      "assets/projects/new-brand-identity-social/03.jpg",
-      "assets/projects/new-brand-identity-social/04.jpg",
-      "assets/projects/new-brand-identity-social/05.jpg",
-      "assets/projects/new-brand-identity-social/06.jpg",
-      "assets/projects/new-brand-identity-social/07.jpg",
-      "assets/projects/new-brand-identity-social/08.jpg"
+      "https://mir-s3-cdn-cf.behance.net/project_modules/1400_webp/adbf39259627877.6b17ae984dc01.jpg"
     ],
-    description: "Bold brand identity and Instagram-ready social media visual system crafted to give a modern commercial label instant recognition.",
-    palette: ["#111210", "#cedc2a", "#e03c95", "#f4f3ee"],
-    tags: ["Brand Identity", "Social Media", "Instagram"]
+    description: "Impactful community awareness and charity campaign visuals built for clear Arabic messaging and high reach.",
+    palette: ["#141c18", "#2d8a5e", "#f5c451", "#f4f3ee"],
+    tags: ["Social Media", "Campaigns", "Arabic Type"]
   },
   {
     slug: "dental-clinic-identity-social",
@@ -106,23 +99,30 @@ window.PROJECTS = [
     tags: ["Medical", "Identity", "Social Media"]
   },
   {
-    slug: "al-jamia-al-shariya",
+    slug: "new-brand-identity-social",
     collection: "brand",
-    category: "Social Media",
-    eyebrow: "Social media campaign",
-    title: "Social Media Designs — الجمعية الشرعية بالمحلة الكبرى",
-    arabic: "الجمعية الشرعية بالمحلة الكبرى",
-    year: "2026",
-    role: "Senior Graphic Designer",
-    market: "El-Mahalla, Egypt",
-    image: "https://mir-s3-cdn-cf.behance.net/projects/max_808/1d9881259627877.Y3JvcCwyODc2LDIyNTAsNjQsMA.jpg",
-    galleryMode: "strip",
+    category: "Brand Identity",
+    eyebrow: "Identity & social media",
+    title: "Social Media | Brand Identity | NEW BRAND",
+    arabic: "نيو براند",
+    year: "2025",
+    role: "Brand Identity Designer",
+    market: "Egypt",
+    image: "https://mir-s3-cdn-cf.behance.net/projects/max_808/6c68cf211817889.Y3JvcCwxNDk5LDExNzMsMCww.png",
+    galleryMode: "grid",
     gallery: [
-      "https://mir-s3-cdn-cf.behance.net/project_modules/1400_webp/adbf39259627877.6b17ae984dc01.jpg"
+      "assets/projects/new-brand-identity-social/01.jpg",
+      "assets/projects/new-brand-identity-social/02.jpg",
+      "assets/projects/new-brand-identity-social/03.jpg",
+      "assets/projects/new-brand-identity-social/04.jpg",
+      "assets/projects/new-brand-identity-social/05.jpg",
+      "assets/projects/new-brand-identity-social/06.jpg",
+      "assets/projects/new-brand-identity-social/07.jpg",
+      "assets/projects/new-brand-identity-social/08.jpg"
     ],
-    description: "Impactful community awareness and charity campaign visuals built for clear Arabic messaging and high reach.",
-    palette: ["#141c18", "#2d8a5e", "#f5c451", "#f4f3ee"],
-    tags: ["Social Media", "Campaigns", "Arabic Type"]
+    description: "Bold brand identity and Instagram-ready social media visual system crafted to give a modern commercial label instant recognition.",
+    palette: ["#111210", "#cedc2a", "#e03c95", "#f4f3ee"],
+    tags: ["Brand Identity", "Social Media", "Instagram"]
   },
   {
     slug: "groovy-social-media",
@@ -459,6 +459,7 @@ window.PROJECTS = [
     role: "Brand Identity Designer",
     market: "Egypt & GCC",
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/1a4346221184737.Y3JvcCwxOTk5LDE1NjQsMCww.png",
+    behanceUrl: "https://www.behance.net/gallery/221184737/sahwa-Logo-Brand-Identity",
     description: "Modern logo and brand identity designed to pair seamlessly with the Sahwa delivery platform and digital channels.",
     palette: ["#11181c", "#f5a623", "#cedc2a", "#f4f3ee"],
     tags: ["Logo Design", "Brand Identity", "Digital"]
@@ -474,6 +475,7 @@ window.PROJECTS = [
     role: "Brand Identity Designer",
     market: "Egypt & GCC",
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/9cbe44221184507.Y3JvcCwxOTk5LDE1NjQsMCww.png",
+    behanceUrl: "https://www.behance.net/gallery/221184507/-Logo-Brand-Identity",
     description: "Classic, balanced Arabic logo mark and visual identity system built with expressive typographic structure.",
     palette: ["#181410", "#c8a15a", "#2f4f4f", "#f6f2eb"],
     tags: ["Arabic Typography", "Logo Design", "Identity"]
@@ -491,6 +493,7 @@ window.PROJECTS = [
     role: "Visual & UI Designer",
     market: "Egypt & GCC",
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/3a632d219923335.Y3JvcCwyOTk5LDIzNDYsMCww.jpg",
+    behanceUrl: "https://www.behance.net/gallery/219923335/motalim-education-app",
     description: "Clean mobile app presentation, store visual system, and intuitive educational interface design for Arabic learners.",
     palette: ["#111a26", "#29a8e0", "#cedc2a", "#f4f6f9"],
     tags: ["Mobile App", "UI Design", "EdTech"]
@@ -506,6 +509,7 @@ window.PROJECTS = [
     role: "Visual & UI Designer",
     market: "Egypt & GCC",
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/85fe8a219923407.Y3JvcCwyOTk5LDIzNDYsMCww.jpg",
+    behanceUrl: "https://www.behance.net/gallery/219923407/sahwa-delivery-app",
     description: "On-demand delivery app visual showcase combining bold identity cues with smooth ordering flows.",
     palette: ["#11181c", "#f5a623", "#cedc2a", "#f4f3ee"],
     tags: ["Mobile App", "UI Design", "Delivery"]
@@ -521,6 +525,7 @@ window.PROJECTS = [
     role: "Visual & Web Designer",
     market: "Egypt & GCC",
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/236a86219923055.Y3JvcCwyOTk5LDIzNDYsMCww.jpg",
+    behanceUrl: "https://www.behance.net/gallery/219923055/Meamar-Real-Estate-Website",
     description: "Modern real estate website visual direction highlighting flagship developments, floorplans, and lead capture.",
     palette: ["#14171a", "#d4a359", "#cedc2a", "#f4f3ee"],
     tags: ["Website", "UI Design", "Real Estate"]
@@ -536,6 +541,7 @@ window.PROJECTS = [
     role: "Visual & Web Designer",
     market: "GCC",
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/65bc51219922685.Y3JvcCwyOTk5LDIzNDYsMCww.jpg",
+    behanceUrl: "https://www.behance.net/gallery/219922685/Eventsphere-website",
     description: "Dynamic event management website presentation featuring bold editorial hierarchy and interactive discovery cards.",
     palette: ["#14121c", "#e03c95", "#cedc2a", "#f4f3ee"],
     tags: ["Website", "UI Design", "Events"]
