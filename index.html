@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abdelrahman Hassan — Brand Identity &amp; AI Creative Director</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <meta name="description" content="Portfolio of Abdelrahman Mohamed Hassan — Senior Visual Graphic Designer, Brand Identity Specialist &amp; AI Creative Director with 10+ years of experience across Egypt and the GCC." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Preloader -->
+  <div id="loader" class="loader" aria-hidden="true">
+    <div class="loader-top">
+      <span>ABDELRAHMAN</span>
+      <span>HASSAN</span>
+    </div>
+    <div class="loader-center">
+      <img src="assets/logo.png" alt="عبد الرحمن محمد" class="loader-logo" />
+      <div id="loader-count" class="loader-count">00</div>
+      <div class="loader-bar"><span id="loader-progress"></span></div>
+    </div>
+    <div class="loader-bottom">
+      <span>BRAND IDENTITY</span>
+      <span>AI DIRECTION</span>
+      <span>SELECTED WORK</span>
+    </div>
+  </div>
+
+  <!-- Route Transition Curtain -->
+  <div id="transition" class="transition-curtain" aria-hidden="true">
+    <div class="transition-eyebrow" id="transition-eyebrow">SELECTED WORK</div>
+    <div class="transition-title" id="transition-title">Work</div>
+  </div>
+
+  <!-- Fixed Persistent Header Shell -->
+  <header class="shell" id="shell">
+    <div class="shell-left">
+      <a href="#work" class="wordmark wordmark-logo" aria-label="Abdelrahman Hassan Home">
+        <img src="assets/logo.png" alt="عبد الرحمن محمد" />
+      </a>
+      <div class="role-label">
+        <span>Senior Visual Graphic Designer</span>
+        <span>Brand Identity &amp; AI Creative Director</span>
+      </div>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#work" data-nav="work"><span class="nav-dash"></span>WORK</a>
+        <a href="#logos" data-nav="logos"><span class="nav-dash"></span>LOGOS</a>
+        <a href="#digital" data-nav="digital"><span class="nav-dash"></span>UI &amp; APPS</a>
+        <a href="#about" data-nav="about"><span class="nav-dash"></span>ABOUT</a>
+        <a href="#archive" data-nav="archive"><span class="nav-dash"></span>PLAYGROUND</a>
+        <button type="button" class="nav-btn" id="open-contact"><span class="nav-dash"></span>CONTACT</button>
+      </nav>
+    </div>
+
+    <div class="shell-center">
+      <div class="clock-label">Local time</div>
+      <div class="clock-value"><span id="cairo-time">--:--</span> <span class="clock-city">/ CAIRO</span></div>
+    </div>
+
+    <div class="shell-right">
+      <a href="#archive" class="project-meta-link">
+        <span id="total-count-label">24 projects</span>
+        <span>2015 — 2026</span>
+      </a>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme">
+        <span class="theme-dot">◐</span>
+        <span id="theme-label">LIGHT</span>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer-inner">
+      <a href="#work" data-nav="work">WORK</a>
+      <a href="#logos" data-nav="logos">LOGOS</a>
+      <a href="#digital" data-nav="digital">UI &amp; APPS</a>
+      <a href="#about" data-nav="about">ABOUT</a>
+      <a href="#archive" data-nav="archive">PLAYGROUND</a>
+      <button type="button" id="mobile-contact-btn">CONTACT ↗</button>
+    </div>
+  </div>
+
+  <!-- Main SPA View Mount -->
+  <main id="app" tabindex="-1"></main>
+
+  <!-- Contact Modal -->
+  <dialog id="contact-modal" class="contact-modal" aria-labelledby="contact-title">
+    <div class="modal-inner">
+      <div class="modal-top">
+        <span class="modal-name modal-brand">
+          <img src="assets/logo.png" alt="عبد الرحمن محمد" class="modal-logo" />
+          Abdelrahman Hassan · <span>عبد الرحمن محمد</span>
+        </span>
+        <button type="button" class="modal-close" id="close-contact">CLOSE <span>×</span></button>
+      </div>
+
+      <h2 id="contact-title" class="modal-heading">
+        LET&rsquo;S CREATE<br />
+        <em>something distinct.</em>
+      </h2>
+
+      <div class="modal-links">
+        <a href="tel:+201552444895" class="modal-row">
+          <span class="modal-row-label">+20 155 244 4895</span>
+          <span class="modal-row-action">CALL ↗</span>
+        </a>
+        <a href="https://wa.me/201552444895" target="_blank" rel="noopener noreferrer" class="modal-row">
+          <span class="modal-row-label">WhatsApp</span>
+          <span class="modal-row-action">MESSAGE ↗</span>
+        </a>
+        <a href="mailto:drboda3@gmail.com" class="modal-row">
+          <span class="modal-row-label">drboda3@gmail.com</span>
+          <span class="modal-row-action">EMAIL ↗</span>
+        </a>
+      </div>
+
+      <div class="modal-socials">
+        <a href="https://www.linkedin.com/in/drboda3" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href="https://linktr.ee/drboda" target="_blank" rel="noopener noreferrer">Linktree ↗</a>
+        <a href="https://github.com/drboda3-arch" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+
+      <div class="modal-bottom">
+        <span>EL-MAHALLA EL-KUBRA, EGYPT</span>
+        <span>BRANDING · CAMPAIGNS · AI CREATIVE DIRECTION</span>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="data/profile.js"></script>
+  <script src="data/projects.js"></script>
+  <script src="js/artwork.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
