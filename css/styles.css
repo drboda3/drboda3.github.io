@@ -135,11 +135,11 @@ img, svg {
 }
 
 .loader-logo {
-  width: clamp(86px, 11vw, 130px);
+  width: clamp(92px, 12vw, 140px);
   height: auto;
-  border-radius: 14px;
   object-fit: contain;
-  filter: drop-shadow(0 0 24px rgba(206, 220, 42, 0.28));
+  mix-blend-mode: lighten;
+  filter: drop-shadow(0 0 24px rgba(206, 220, 42, 0.24));
 }
 
 .loader-count {
@@ -254,24 +254,30 @@ html[data-theme="light"] .transition-curtain {
 .wordmark-logo {
   display: inline-flex;
   align-items: center;
-  padding: 6px;
-  border-radius: 14px;
-  background: #050505;
-  border: 1px solid rgba(206, 220, 42, 0.28);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
-  transition: transform 0.25s var(--ease-out), border-color 0.25s ease;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transition: transform 0.25s var(--ease-out), opacity 0.25s ease;
 }
 
 .wordmark-logo:hover {
-  transform: translateY(-2px) scale(1.03);
-  border-color: var(--accent);
+  transform: translateY(-2px) scale(1.04);
+  opacity: 0.92;
 }
 
 .wordmark-logo img {
-  height: clamp(54px, 5vw, 72px);
+  height: clamp(64px, 6vw, 88px);
   width: auto;
   display: block;
   object-fit: contain;
+  mix-blend-mode: lighten;
+}
+
+html[data-theme="light"] .wordmark-logo img,
+html[data-theme="light"] .modal-logo {
+  mix-blend-mode: multiply;
+  filter: invert(1) hue-rotate(180deg) contrast(1.2);
 }
 
 .modal-brand {
@@ -281,12 +287,12 @@ html[data-theme="light"] .transition-curtain {
 }
 
 .modal-logo {
-  height: 36px;
+  height: 44px;
   width: auto;
-  border-radius: 8px;
-  background: #050505;
-  padding: 3px;
-  border: 1px solid rgba(206, 220, 42, 0.25);
+  background: transparent;
+  padding: 0;
+  border: none;
+  mix-blend-mode: lighten;
 }
 
 .role-label {
