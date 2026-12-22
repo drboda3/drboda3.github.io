@@ -134,12 +134,28 @@ img, svg {
   gap: 20px;
 }
 
+.loader-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
 .loader-logo {
-  width: clamp(92px, 12vw, 140px);
+  width: clamp(140px, 19vw, 220px);
   height: auto;
   object-fit: contain;
-  mix-blend-mode: lighten;
-  filter: drop-shadow(0 0 24px rgba(206, 220, 42, 0.24));
+  filter: drop-shadow(0 0 28px rgba(206, 220, 42, 0.32));
+}
+
+.loader-ar-name {
+  font-family: var(--font-ar);
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: 0;
+  color: #eeeee8;
+  text-align: center;
+  line-height: 1.2;
 }
 
 .loader-count {
@@ -267,17 +283,15 @@ html[data-theme="light"] .transition-curtain {
 }
 
 .wordmark-logo img {
-  height: clamp(64px, 6vw, 88px);
+  height: clamp(68px, 6.2vw, 94px);
   width: auto;
   display: block;
   object-fit: contain;
-  mix-blend-mode: lighten;
 }
 
 html[data-theme="light"] .wordmark-logo img,
 html[data-theme="light"] .modal-logo {
-  mix-blend-mode: multiply;
-  filter: invert(1) hue-rotate(180deg) contrast(1.2);
+  filter: brightness(0.18) saturate(1.1);
 }
 
 .modal-brand {
@@ -287,12 +301,11 @@ html[data-theme="light"] .modal-logo {
 }
 
 .modal-logo {
-  height: 44px;
+  height: 50px;
   width: auto;
   background: transparent;
   padding: 0;
   border: none;
-  mix-blend-mode: lighten;
 }
 
 .role-label {
