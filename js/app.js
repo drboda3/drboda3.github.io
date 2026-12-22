@@ -34,6 +34,43 @@
   let archiveFilter = "All";
   let isFirstRender = true;
   let wheelLock = false;
+  let autoPlayTimer = null;
+  let autoResumeTimer = null;
+  let isUserInteracting = false;
+  const isMobileViewport = () => window.matchMedia("(max-width: 768px)").matches;
+
+  function stopAutoPlay() {
+    if (autoPlayTimer) {
+      clearInterval(autoPlayTimer);
+      autoPlayTimer = null;
+    }
+    if (autoResumeTimer) {
+      clearTimeout(autoResumeTimer);
+      autoResumeTimer = null;
+    }
+  }
+
+  function startAutoPlay() {
+    stopAutoPlay();
+    const isWork = !location.hash || location.hash === "#work";
+    if (!isWork || isUserInteracting || document.hidden || contactModal.open) return;
+    autoPlayTimer = setInterval(() => {
+      if (isUserInteracting || document.hidden || contactModal.open) return;
+      if (!document.getElementById("deck-track")) {
+        stopAutoPlay();
+        return;
+      }
+      stepDeck(1);
+    }, 1200);
+  }
+
+  function pauseAutoPlayTemporarily(delayMs = 2400) {
+    stopAutoPlay();
+    autoResumeTimer = setTimeout(() => {
+      isUserInteracting = false;
+      startAutoPlay();
+    }, delayMs);
+  }
 
   /* ---------------- Preloader ---------------- */
   function runPreloader() {
@@ -257,12 +294,14 @@
       const rotZ = delta * 1.4;
       const scale = abs === 0 ? 1.03 : Math.max(0.64, 0.9 - (abs - 1) * 0.08);
       const opacity = abs > 3 ? 0 : abs === 0 ? 1 : Math.max(0.24, 0.8 - (abs - 1) * 0.24);
-      const blur = abs === 0 ? 0 : Math.min(4, abs * 1.3);
+      const mobile = isMobileViewport();
+      const blur = mobile || abs === 0 ? 0 : Math.min(4, abs * 1.3);
 
       card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${scale})`;
       card.style.zIndex = String(100 - abs);
       card.style.opacity = String(opacity);
-      card.style.filter = abs === 0 ? "none" : `blur(${blur}px) brightness(${Math.max(0.45, 0.82 - abs * 0.14)})`;
+      card.style.filter =
+        abs === 0 ? "none" : mobile ? `brightness(${Math.max(0.55, 0.85 - abs * 0.14)})` : `blur(${blur}px) brightness(${Math.max(0.45, 0.82 - abs * 0.14)})`;
       card.classList.toggle("is-active", delta === 0);
     });
 
@@ -295,8 +334,14 @@
     const mistBtn = document.getElementById("mist-toggle");
     const mist = document.getElementById("brand-mist");
 
-    prevBtn.addEventListener("click", () => stepDeck(-1));
-    nextBtn.addEventListener("click", () => stepDeck(1));
+    prevBtn.addEventListener("click", () => {
+      stepDeck(-1);
+      pauseAutoPlayTemporarily(2400);
+    });
+    nextBtn.addEventListener("click", () => {
+      stepDeck(1);
+      pauseAutoPlayTemporarily(2400);
+    });
 
     mistBtn.addEventListener("click", () => {
       mistPaused = !mistPaused;
@@ -309,6 +354,7 @@
       (e) => {
         if (Math.abs(e.deltaY) < 8 && Math.abs(e.deltaX) < 8) return;
         e.preventDefault();
+        pauseAutoPlayTemporarily(2400);
         if (wheelLock) return;
         wheelLock = true;
         stepDeck(e.deltaY + e.deltaX > 0 ? 1 : -1);
@@ -322,19 +368,29 @@
     viewport.addEventListener("pointerdown", (e) => {
       startX = e.clientX;
       moved = false;
+      isUserInteracting = true;
+      stopAutoPlay();
       viewport.classList.add("is-dragging");
     });
     window.addEventListener("pointermove", (e) => {
       if (startX === null) return;
-      if (Math.abs(e.clientX - startX) > 48) {
+      if (Math.abs(e.clientX - startX) > 44) {
         stepDeck(e.clientX < startX ? 1 : -1);
         startX = e.clientX;
         moved = true;
       }
     });
     window.addEventListener("pointerup", () => {
+      if (startX !== null) {
+        startX = null;
+        viewport.classList.remove("is-dragging");
+        pauseAutoPlayTemporarily(2200);
+      }
+    });
+    viewport.addEventListener("pointercancel", () => {
       startX = null;
       viewport.classList.remove("is-dragging");
+      pauseAutoPlayTemporarily(2200);
     });
 
     viewport.querySelectorAll(".deck-card").forEach((card) => {
@@ -342,31 +398,46 @@
         if (moved) return;
         const idx = Number(card.dataset.index);
         if (idx === activeDeckIndex) {
+          stopAutoPlay();
           location.hash = `#project/${card.dataset.slug}`;
         } else {
           activeDeckIndex = idx;
           positionDeckCards();
+          pauseAutoPlayTemporarily(2400);
         }
       });
     });
 
-    // Interactive magnetic 3D tilt + glossy sheen on active cover
-    viewport.addEventListener("pointermove", (e) => {
-      if (startX !== null) return;
-      const active = viewport.querySelector(".deck-card.is-active");
-      if (!active) return;
-      const rect = viewport.getBoundingClientRect();
-      const nx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-      const ny = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-      const rx = -ny * 6;
-      const ry = nx * 8;
-      active.style.transform = `translate3d(${nx * 8}px, ${-8 + ny * 6}px, 48px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.035)`;
-      active.style.setProperty("--mx", `${50 + nx * 38}%`);
-      active.style.setProperty("--my", `${50 + ny * 38}%`);
-    });
-    viewport.addEventListener("pointerleave", () => {
-      if (startX === null) positionDeckCards();
-    });
+    // Interactive magnetic 3D tilt + glossy sheen on desktop only
+    if (!isMobileViewport()) {
+      viewport.addEventListener("pointerenter", () => {
+        isUserInteracting = true;
+        stopAutoPlay();
+      });
+      viewport.addEventListener("pointermove", (e) => {
+        if (startX !== null) return;
+        const active = viewport.querySelector(".deck-card.is-active");
+        if (!active) return;
+        const rect = viewport.getBoundingClientRect();
+        const nx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+        const ny = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+        const rx = -ny * 6;
+        const ry = nx * 8;
+        active.style.transform = `translate3d(${nx * 8}px, ${-8 + ny * 6}px, 48px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.035)`;
+        active.style.setProperty("--mx", `${50 + nx * 38}%`);
+        active.style.setProperty("--my", `${50 + ny * 38}%`);
+      });
+      viewport.addEventListener("pointerleave", () => {
+        isUserInteracting = false;
+        if (startX === null) {
+          positionDeckCards();
+          startAutoPlay();
+        }
+      });
+    }
+
+    // Start smart auto-play when idle
+    startAutoPlay();
   }
 
   /* ---------------- #logos View (Dedicated Logo Marks) ---------------- */
@@ -784,6 +855,7 @@
     };
 
     const doSwap = () => {
+      stopAutoPlay();
       window.scrollTo({ top: 0, behavior: "instant" });
       if (route === "logos") {
         setActiveNav("logos");
@@ -823,6 +895,13 @@
   }
 
   window.addEventListener("hashchange", renderRoute);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopAutoPlay();
+    } else if (!location.hash || location.hash === "#work") {
+      startAutoPlay();
+    }
+  });
   window.addEventListener("keydown", (e) => {
     const isWork = !location.hash || location.hash === "#work";
     if (!isWork || contactModal.open) return;
