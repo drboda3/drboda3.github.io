@@ -249,18 +249,20 @@
       if (delta < -total / 2) delta += total;
 
       const abs = Math.abs(delta);
-      const tx = delta * 82;
-      const ty = abs * 16;
-      const tz = -abs * 155;
-      const rotY = -delta * 14;
-      const rotZ = delta * 2.5;
-      const scale = Math.max(0.66, 1 - abs * 0.08);
-      const opacity = abs > 3 ? 0 : Math.max(0.22, 1 - abs * 0.24);
+      const sign = delta === 0 ? 0 : delta > 0 ? 1 : -1;
+      const tx = delta === 0 ? 0 : sign * (135 + (abs - 1) * 95);
+      const ty = abs === 0 ? -8 : abs * 14;
+      const tz = abs === 0 ? 40 : -abs * 175;
+      const rotY = -delta * 20;
+      const rotZ = delta * 1.4;
+      const scale = abs === 0 ? 1.03 : Math.max(0.64, 0.9 - (abs - 1) * 0.08);
+      const opacity = abs > 3 ? 0 : abs === 0 ? 1 : Math.max(0.24, 0.8 - (abs - 1) * 0.24);
+      const blur = abs === 0 ? 0 : Math.min(4, abs * 1.3);
 
       card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${scale})`;
       card.style.zIndex = String(100 - abs);
       card.style.opacity = String(opacity);
-      card.style.filter = abs === 0 ? "none" : `brightness(${Math.max(0.5, 1 - abs * 0.16)})`;
+      card.style.filter = abs === 0 ? "none" : `blur(${blur}px) brightness(${Math.max(0.45, 0.82 - abs * 0.14)})`;
       card.classList.toggle("is-active", delta === 0);
     });
 
@@ -346,6 +348,24 @@
           positionDeckCards();
         }
       });
+    });
+
+    // Interactive magnetic 3D tilt + glossy sheen on active cover
+    viewport.addEventListener("pointermove", (e) => {
+      if (startX !== null) return;
+      const active = viewport.querySelector(".deck-card.is-active");
+      if (!active) return;
+      const rect = viewport.getBoundingClientRect();
+      const nx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+      const ny = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+      const rx = -ny * 6;
+      const ry = nx * 8;
+      active.style.transform = `translate3d(${nx * 8}px, ${-8 + ny * 6}px, 48px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.035)`;
+      active.style.setProperty("--mx", `${50 + nx * 38}%`);
+      active.style.setProperty("--my", `${50 + ny * 38}%`);
+    });
+    viewport.addEventListener("pointerleave", () => {
+      if (startX === null) positionDeckCards();
     });
   }
 
@@ -634,6 +654,11 @@
             <div class="tool-pills">
               ${(p.tags || []).map((t) => `<span class="tool-pill">${t}</span>`).join("")}
             </div>
+            ${
+              (!p.gallery || !p.gallery.length) && p.behanceUrl
+                ? `<a href="${p.behanceUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="width:fit-content;margin-top:8px">VIEW FULL PROJECT ON BEHANCE ↗</a>`
+                : ""
+            }
           </aside>
 
           <div class="project-gallery">
