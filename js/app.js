@@ -1,0 +1,810 @@
+/* =========================================================
+   Abdelrahman Hassan — Portfolio SPA Engine
+   Hash routes: #work, #digital, #about, #archive, #project/<slug>
+   ========================================================= */
+
+(function () {
+  const PROFILE = window.PROFILE;
+  const PROJECTS = window.PROJECTS;
+  const brandProjects = PROJECTS.filter((p) => p.collection === "brand");
+  const logoProjects = PROJECTS.filter((p) => p.collection === "logos");
+  const digitalProjects = PROJECTS.filter((p) => p.collection === "digital");
+
+  const appEl = document.getElementById("app");
+  const loaderEl = document.getElementById("loader");
+  const loaderCount = document.getElementById("loader-count");
+  const loaderProgress = document.getElementById("loader-progress");
+  const curtainEl = document.getElementById("transition");
+  const curtainEyebrow = document.getElementById("transition-eyebrow");
+  const curtainTitle = document.getElementById("transition-title");
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeLabel = document.getElementById("theme-label");
+  const contactModal = document.getElementById("contact-modal");
+  const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+  const mobileDrawer = document.getElementById("mobile-drawer");
+  const totalCountLabel = document.getElementById("total-count-label");
+
+  if (totalCountLabel) {
+    totalCountLabel.textContent = `${PROJECTS.length} projects`;
+  }
+
+  let activeDeckIndex = 0;
+  let mistPaused = false;
+  let digitalFilter = "All";
+  let archiveFilter = "All";
+  let isFirstRender = true;
+  let wheelLock = false;
+
+  /* ---------------- Preloader ---------------- */
+  function runPreloader() {
+    let pct = 0;
+    const step = () => {
+      pct = Math.min(100, pct + Math.floor(Math.random() * 14) + 9);
+      loaderCount.textContent = String(pct).padStart(2, "0");
+      loaderProgress.style.width = `${pct}%`;
+      if (pct < 100) {
+        setTimeout(step, 38);
+      } else {
+        setTimeout(() => {
+          loaderEl.classList.add("is-done");
+        }, 200);
+      }
+    };
+    step();
+  }
+
+  /* ---------------- Live Cairo Clock ---------------- */
+  function updateClock() {
+    const el = document.getElementById("cairo-time");
+    if (!el) return;
+    try {
+      const now = new Date();
+      el.textContent = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Africa/Cairo",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).format(now);
+    } catch {
+      el.textContent = new Date().toTimeString().slice(0, 5);
+    }
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  /* ---------------- Theme Toggle ---------------- */
+  const savedTheme = localStorage.getItem("ah-theme") || "dark";
+  applyTheme(savedTheme);
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    themeLabel.textContent = theme === "dark" ? "LIGHT" : "DARK";
+    localStorage.setItem("ah-theme", theme);
+  }
+
+  themeToggle.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme");
+    applyTheme(current === "dark" ? "light" : "dark");
+  });
+
+  /* ---------------- Contact Modal ---------------- */
+  function openContact() {
+    closeMobileMenu();
+    if (contactModal && typeof contactModal.showModal === "function") {
+      contactModal.showModal();
+    }
+  }
+
+  document.getElementById("open-contact").addEventListener("click", openContact);
+  document.getElementById("mobile-contact-btn").addEventListener("click", openContact);
+  document.getElementById("close-contact").addEventListener("click", () => contactModal.close());
+  contactModal.addEventListener("click", (e) => {
+    if (e.target === contactModal) contactModal.close();
+  });
+
+  /* ---------------- Mobile Menu ---------------- */
+  function closeMobileMenu() {
+    mobileDrawer.classList.remove("is-open");
+    mobileDrawer.setAttribute("aria-hidden", "true");
+  }
+
+  mobileMenuBtn.addEventListener("click", () => {
+    const open = mobileDrawer.classList.toggle("is-open");
+    mobileDrawer.setAttribute("aria-hidden", String(!open));
+  });
+
+  mobileDrawer.querySelectorAll("a").forEach((a) => {
+    a.addEventListener("click", closeMobileMenu);
+  });
+
+  /* ---------------- Scroll Reveal ---------------- */
+  function observeReveals() {
+    const items = document.querySelectorAll(".scroll-reveal");
+    if (!items.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    items.forEach((el, idx) => {
+      el.style.transitionDelay = `${Math.min(idx * 45, 220)}ms`;
+      io.observe(el);
+    });
+  }
+
+  /* ---------------- Footer Helper ---------------- */
+  function renderFooter() {
+    return `
+      <footer class="site-footer">
+        <span>${PROFILE.fullName.toUpperCase()} © 2026</span>
+        <span>IDENTITY · IMPACT · AI DIRECTION</span>
+        <a href="#work">BACK TO WORK ↑</a>
+      </footer>
+    `;
+  }
+
+  /* ---------------- #work View (3D Curved Stack) ---------------- */
+  function renderMistRows() {
+    const marks = PROFILE.brandMist;
+    const makeRow = (offset) => {
+      const rotated = [...marks.slice(offset), ...marks.slice(0, offset)];
+      const doubled = [...rotated, ...rotated];
+      return `
+        <div class="mist-track">
+          ${doubled
+            .map(
+              (m) =>
+                `<span class="mist-mark" tabindex="0">${
+                  m.isAr ? `<span class="ar-mark">${m.label}</span>` : m.label
+                }${m.ar ? ` <span class="ar-mark">${m.ar}</span>` : ""}</span>`
+            )
+            .join("")}
+        </div>
+      `;
+    };
+    return [makeRow(0), makeRow(6), makeRow(12)].join("");
+  }
+
+  function renderWorkView() {
+    const p = brandProjects[activeDeckIndex];
+    appEl.innerHTML = `
+      <section class="work-stage" id="work-stage" aria-label="Selected Works Showcase">
+        <div class="brand-mist ${mistPaused ? "is-paused" : ""}" id="brand-mist" aria-hidden="true">
+          ${renderMistRows()}
+        </div>
+
+        <div class="work-switch-wrap">
+          <div class="work-switch">
+            <a href="#work" class="is-current">BRAND &amp; SOCIAL <span class="count">${brandProjects.length}</span></a>
+            <a href="#logos">LOGOS <span class="count">${logoProjects.length}</span></a>
+            <a href="#digital">UI &amp; APPS <span class="count">${digitalProjects.length}</span> ↗</a>
+          </div>
+        </div>
+
+        <div class="deck-viewport" id="deck-viewport">
+          <div class="deck-track" id="deck-track">
+            ${brandProjects
+              .map(
+                (proj, idx) => `
+                  <article class="deck-card ${idx === activeDeckIndex ? "is-active" : ""}" data-index="${idx}" data-slug="${proj.slug}">
+                    ${window.renderArtwork(proj)}
+                  </article>
+                `
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <div class="work-counter">
+          <div class="counter-num" id="deck-counter">${String(activeDeckIndex + 1).padStart(2, "0")}</div>
+          <div class="counter-meta">
+            <strong>/ ${String(brandProjects.length).padStart(2, "0")}</strong>
+            <span>Selected work</span>
+          </div>
+        </div>
+
+        <aside class="work-info" id="work-info">
+          <div class="work-eyebrow" id="info-eyebrow">${p.eyebrow}</div>
+          <h1 class="work-title" id="info-title">${p.title}</h1>
+          <div class="work-divider"></div>
+          <p class="work-desc" id="info-desc">${p.description}</p>
+          <div class="work-swatches" id="info-swatches">
+            ${p.palette.map((hex) => `<span class="swatch" style="background:${hex}" title="${hex}"></span>`).join("")}
+          </div>
+          <a href="#project/${p.slug}" class="work-cta" id="info-cta">VIEW PROJECT DETAILS ↗</a>
+        </aside>
+
+        <div class="work-bottom">
+          <div class="work-bottom-group">
+            <span>SCROLL OR DRAG TO EXPLORE</span>
+            <button type="button" class="stage-btn" id="deck-prev">← PREV</button>
+            <button type="button" class="stage-btn" id="deck-next">NEXT →</button>
+          </div>
+          <div class="work-bottom-group">
+            <button type="button" class="stage-btn" id="mist-toggle">${mistPaused ? "▶ RESUME MARKS" : "II PAUSE MARKS"}</button>
+            <a href="#archive" class="stage-btn">DESIGN INDEX ▦</a>
+          </div>
+        </div>
+      </section>
+    `;
+
+    positionDeckCards();
+    bindWorkInteractions();
+  }
+
+  function positionDeckCards() {
+    const cards = document.querySelectorAll(".deck-card");
+    const total = cards.length;
+    if (!total) return;
+
+    cards.forEach((card, idx) => {
+      let delta = idx - activeDeckIndex;
+      if (delta > total / 2) delta -= total;
+      if (delta < -total / 2) delta += total;
+
+      const abs = Math.abs(delta);
+      const tx = delta * 82;
+      const ty = abs * 16;
+      const tz = -abs * 155;
+      const rotY = -delta * 14;
+      const rotZ = delta * 2.5;
+      const scale = Math.max(0.66, 1 - abs * 0.08);
+      const opacity = abs > 3 ? 0 : Math.max(0.22, 1 - abs * 0.24);
+
+      card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${scale})`;
+      card.style.zIndex = String(100 - abs);
+      card.style.opacity = String(opacity);
+      card.style.filter = abs === 0 ? "none" : `brightness(${Math.max(0.5, 1 - abs * 0.16)})`;
+      card.classList.toggle("is-active", delta === 0);
+    });
+
+    const p = brandProjects[activeDeckIndex];
+    const counter = document.getElementById("deck-counter");
+    if (counter) counter.textContent = String(activeDeckIndex + 1).padStart(2, "0");
+    const eb = document.getElementById("info-eyebrow");
+    if (eb) eb.textContent = p.eyebrow;
+    const tt = document.getElementById("info-title");
+    if (tt) tt.textContent = p.title;
+    const ds = document.getElementById("info-desc");
+    if (ds) ds.textContent = p.description;
+    const sw = document.getElementById("info-swatches");
+    if (sw) sw.innerHTML = p.palette.map((hex) => `<span class="swatch" style="background:${hex}" title="${hex}"></span>`).join("");
+    const cta = document.getElementById("info-cta");
+    if (cta) cta.href = `#project/${p.slug}`;
+  }
+
+  function stepDeck(dir) {
+    const total = brandProjects.length;
+    activeDeckIndex = (activeDeckIndex + dir + total) % total;
+    positionDeckCards();
+  }
+
+  function bindWorkInteractions() {
+    const stage = document.getElementById("work-stage");
+    const viewport = document.getElementById("deck-viewport");
+    const prevBtn = document.getElementById("deck-prev");
+    const nextBtn = document.getElementById("deck-next");
+    const mistBtn = document.getElementById("mist-toggle");
+    const mist = document.getElementById("brand-mist");
+
+    prevBtn.addEventListener("click", () => stepDeck(-1));
+    nextBtn.addEventListener("click", () => stepDeck(1));
+
+    mistBtn.addEventListener("click", () => {
+      mistPaused = !mistPaused;
+      mist.classList.toggle("is-paused", mistPaused);
+      mistBtn.textContent = mistPaused ? "▶ RESUME MARKS" : "II PAUSE MARKS";
+    });
+
+    stage.addEventListener(
+      "wheel",
+      (e) => {
+        if (Math.abs(e.deltaY) < 8 && Math.abs(e.deltaX) < 8) return;
+        e.preventDefault();
+        if (wheelLock) return;
+        wheelLock = true;
+        stepDeck(e.deltaY + e.deltaX > 0 ? 1 : -1);
+        setTimeout(() => (wheelLock = false), 260);
+      },
+      { passive: false }
+    );
+
+    let startX = null;
+    let moved = false;
+    viewport.addEventListener("pointerdown", (e) => {
+      startX = e.clientX;
+      moved = false;
+      viewport.classList.add("is-dragging");
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (startX === null) return;
+      if (Math.abs(e.clientX - startX) > 48) {
+        stepDeck(e.clientX < startX ? 1 : -1);
+        startX = e.clientX;
+        moved = true;
+      }
+    });
+    window.addEventListener("pointerup", () => {
+      startX = null;
+      viewport.classList.remove("is-dragging");
+    });
+
+    viewport.querySelectorAll(".deck-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        if (moved) return;
+        const idx = Number(card.dataset.index);
+        if (idx === activeDeckIndex) {
+          location.hash = `#project/${card.dataset.slug}`;
+        } else {
+          activeDeckIndex = idx;
+          positionDeckCards();
+        }
+      });
+    });
+  }
+
+  /* ---------------- #logos View (Dedicated Logo Marks) ---------------- */
+  function renderLogosView() {
+    appEl.innerHTML = `
+      <section class="page">
+        <div class="page-eyebrow">LOGOS &amp; MONOGRAMS</div>
+        <h1 class="page-title">Distinct <em>marks.</em></h1>
+        <p class="page-subtitle">Dedicated logo designs and Arabic/English visual marks crafted for clarity, scalability, and lasting brand recall.</p>
+
+        <div class="section-count">${logoProjects.length} LOGO PROJECTS</div>
+
+        <div class="digital-grid">
+          ${logoProjects
+            .map(
+              (p) => `
+                <a href="#project/${p.slug}" class="browser-card scroll-reveal">
+                  <div class="browser-media">${window.renderArtwork(p)}</div>
+                  <div class="browser-body">
+                    <div>
+                      <div class="browser-cat">${p.eyebrow} · ${p.year}</div>
+                      <h2 class="browser-title">${p.title}</h2>
+                    </div>
+                    <span class="browser-arrow">↗</span>
+                  </div>
+                </a>
+              `
+            )
+            .join("")}
+        </div>
+        ${renderFooter()}
+      </section>
+    `;
+    observeReveals();
+  }
+
+  /* ---------------- #digital View (UI & Apps) ---------------- */
+  function renderDigitalView() {
+    const categories = ["All", ...new Set(digitalProjects.map((p) => p.category))];
+    const filtered = digitalFilter === "All" ? digitalProjects : digitalProjects.filter((p) => p.category === digitalFilter);
+
+    appEl.innerHTML = `
+      <section class="page">
+        <div class="page-eyebrow">UI, APPS &amp; WEBSITES</div>
+        <h1 class="page-title">Digital <em>experiences.</em></h1>
+        <p class="page-subtitle">Websites, mobile apps, and digital interface systems. Brand identity translated cleanly into interactive products.</p>
+
+        <div class="filter-bar">
+          ${categories
+            .map((cat) => {
+              const count = cat === "All" ? digitalProjects.length : digitalProjects.filter((p) => p.category === cat).length;
+              return `<button type="button" class="filter-pill ${digitalFilter === cat ? "is-active" : ""}" data-filter="${cat}">${cat === "All" ? "All digital" : cat} <span>${count}</span></button>`;
+            })
+            .join("")}
+        </div>
+
+        <div class="section-count">${filtered.length} SELECTED PROJECTS</div>
+
+        <div class="digital-grid">
+          ${filtered
+            .map(
+              (p) => `
+                <a href="#project/${p.slug}" class="browser-card scroll-reveal">
+                  <div class="browser-bar">
+                    <span class="browser-dots"><i></i><i></i><i></i></span>
+                    <span class="browser-url">${p.category} · ${p.year}</span>
+                  </div>
+                  <div class="browser-media">${window.renderArtwork(p)}</div>
+                  <div class="browser-body">
+                    <div>
+                      <div class="browser-cat">${p.eyebrow} · ${p.year}</div>
+                      <h2 class="browser-title">${p.title}</h2>
+                    </div>
+                    <span class="browser-arrow">↗</span>
+                  </div>
+                </a>
+              `
+            )
+            .join("")}
+        </div>
+        ${renderFooter()}
+      </section>
+    `;
+
+    appEl.querySelectorAll(".filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        digitalFilter = btn.dataset.filter;
+        renderDigitalView();
+      });
+    });
+    observeReveals();
+  }
+
+  /* ---------------- #about View ---------------- */
+  function renderAboutView() {
+    appEl.innerHTML = `
+      <section class="page">
+        <div class="about-hero scroll-reveal">
+          <div class="portrait-card">
+            ${
+              PROFILE.avatar
+                ? `<img src="${PROFILE.avatar}" alt="${PROFILE.fullName}" style="width:100%;height:100%;object-fit:cover;filter:grayscale(10%) contrast(1.04);" />`
+                : `<div class="portrait-placeholder">
+                    <div class="portrait-monogram">${PROFILE.monogram}</div>
+                    <div class="portrait-caption">
+                      <strong>${PROFILE.arabicName}</strong>
+                      <span>${PROFILE.location}</span>
+                    </div>
+                  </div>`
+            }
+          </div>
+
+          <div>
+            <div class="page-eyebrow">ABOUT / ${PROFILE.fullName.toUpperCase()}</div>
+            <h1 class="page-title">Ideas with purpose. <em>Design with character.</em></h1>
+            <p class="page-subtitle">${PROFILE.summary}</p>
+            <div class="about-actions">
+              <a href="${PROFILE.links.cv}" target="_blank" rel="noopener noreferrer" class="btn-primary">DOWNLOAD CV ↗</a>
+              <a href="${PROFILE.links.portfolio}" target="_blank" rel="noopener noreferrer" class="btn-outline">LINKTREE ↗</a>
+              <a href="${PROFILE.links.linkedin}" target="_blank" rel="noopener noreferrer" class="btn-outline">LINKEDIN ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics-section scroll-reveal">
+          <div class="page-eyebrow">EXPERIENCE, IN NUMBERS</div>
+          <h2 class="page-title" style="font-size:clamp(34px,4.8vw,68px)">Built across <em>six markets.</em></h2>
+          <div class="metric-grid">
+            ${PROFILE.metrics
+              .map(
+                (m) => `
+                  <div class="metric-card">
+                    <div class="metric-num">${m.value}</div>
+                    <div class="metric-label">${m.label}</div>
+                  </div>
+                `
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <div class="details-grid scroll-reveal">
+          <div class="detail-col">
+            <h3>EXPERTISE</h3>
+            <ul class="detail-list">
+              ${PROFILE.expertise.map((item) => `<li>${item}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="detail-col">
+            <h3>TOOLS &amp; WORKFLOWS</h3>
+            <div class="tool-pills">
+              ${PROFILE.tools.map((t) => `<span class="tool-pill">${t}</span>`).join("")}
+            </div>
+          </div>
+
+          <div class="detail-col">
+            <h3>EDUCATION &amp; LANGUAGES</h3>
+            <ul class="detail-list">
+              <li><strong style="color:var(--text)">${PROFILE.education.degree}</strong></li>
+              <li>${PROFILE.education.school}</li>
+              <li style="color:var(--muted)">${PROFILE.education.period}</li>
+            </ul>
+            <h3 style="margin-top:28px">LANGUAGES</h3>
+            <ul class="detail-list">
+              ${PROFILE.languages.map((l) => `<li><strong style="color:var(--text)">${l.name}</strong> — ${l.level}</li>`).join("")}
+            </ul>
+          </div>
+        </div>
+
+        <div class="exp-section scroll-reveal">
+          <div class="page-eyebrow">WORK EXPERIENCE</div>
+          <div class="exp-list">
+            ${PROFILE.experience
+              .map(
+                (exp) => `
+                  <article class="exp-row">
+                    <div class="exp-period">${exp.period}</div>
+                    <div>
+                      <h3 class="exp-role">${exp.role}</h3>
+                      <div class="exp-company">${exp.company}</div>
+                      <ul class="exp-bullets">
+                        ${exp.bullets.map((b) => `<li>${b}</li>`).join("")}
+                      </ul>
+                    </div>
+                    <span class="exp-badge">${exp.badge}</span>
+                  </article>
+                `
+              )
+              .join("")}
+          </div>
+        </div>
+
+        ${renderFooter()}
+      </section>
+    `;
+    observeReveals();
+  }
+
+  /* ---------------- #archive View (Playground) ---------------- */
+  function renderArchiveView() {
+    const categories = ["All", ...new Set(PROJECTS.map((p) => p.category))];
+    const filtered = archiveFilter === "All" ? PROJECTS : PROJECTS.filter((p) => p.category === archiveFilter);
+
+    appEl.innerHTML = `
+      <section class="page">
+        <div class="page-eyebrow">DESIGN INDEX / ARCHIVE</div>
+        <h1 class="page-title">Playground<em>.</em></h1>
+        <p class="page-subtitle">${PROJECTS.length} curated projects across brand identities, advertising campaigns, Arabic typography, and AI creative direction.</p>
+
+        <div class="filter-bar">
+          ${categories
+            .map((cat) => {
+              const count = cat === "All" ? PROJECTS.length : PROJECTS.filter((p) => p.category === cat).length;
+              return `<button type="button" class="filter-pill ${archiveFilter === cat ? "is-active" : ""}" data-filter="${cat}">${cat === "All" ? "All work" : cat} <span>${count}</span></button>`;
+            })
+            .join("")}
+        </div>
+
+        <div class="section-count">${filtered.length} PROJECTS</div>
+
+        <div class="archive-grid">
+          ${filtered
+            .map(
+              (p) => `
+                <a href="#project/${p.slug}" class="archive-card scroll-reveal">
+                  <div class="archive-media">${window.renderArtwork(p)}</div>
+                  <div class="archive-info">
+                    <div class="archive-title">${p.title}<span>↗</span></div>
+                  </div>
+                  <div class="archive-meta">
+                    <span>${p.category}</span>
+                    <span>${p.year}</span>
+                  </div>
+                </a>
+              `
+            )
+            .join("")}
+        </div>
+        ${renderFooter()}
+      </section>
+    `;
+
+    appEl.querySelectorAll(".filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        archiveFilter = btn.dataset.filter;
+        renderArchiveView();
+      });
+    });
+    observeReveals();
+  }
+
+  /* ---------------- #project/<slug> View ---------------- */
+  function renderProjectView(slug) {
+    const idx = PROJECTS.findIndex((p) => p.slug === slug);
+    if (idx === -1) {
+      location.hash = "#work";
+      return;
+    }
+    const p = PROJECTS[idx];
+    const next = PROJECTS[(idx + 1) % PROJECTS.length];
+    const backHash = p.collection === "digital" ? "#digital" : p.collection === "logos" ? "#logos" : "#work";
+    const backText = p.collection === "digital" ? "BACK TO UI & APPS" : p.collection === "logos" ? "BACK TO LOGOS" : "BACK TO SELECTED WORK";
+
+    appEl.innerHTML = `
+      <section class="page">
+        <div class="project-layout">
+          <aside class="project-sidebar">
+            <a href="${backHash}" class="back-link">← ${backText}</a>
+            <div class="work-eyebrow">${p.eyebrow}</div>
+            <h1 class="project-title">${p.title}</h1>
+            <p class="work-desc">${p.description}</p>
+
+            <div class="work-swatches">
+              ${p.palette.map((hex) => `<span class="swatch" style="background:${hex}" title="${hex}"></span>`).join("")}
+            </div>
+
+            <div class="project-meta-table">
+              <div class="project-meta-row"><span>Role</span><strong>${p.role}</strong></div>
+              <div class="project-meta-row"><span>Year</span><strong>${p.year}</strong></div>
+              <div class="project-meta-row"><span>Market</span><strong>${p.market}</strong></div>
+              <div class="project-meta-row"><span>Category</span><strong>${p.category}</strong></div>
+            </div>
+
+            <div class="tool-pills">
+              ${(p.tags || []).map((t) => `<span class="tool-pill">${t}</span>`).join("")}
+            </div>
+          </aside>
+
+          <div class="project-gallery">
+            <div class="gallery-hero scroll-reveal">${window.renderArtwork(p)}</div>
+
+            ${
+              p.gallery && p.gallery.length
+                ? p.galleryMode === "strip"
+                  ? `
+                    <div class="gallery-strips scroll-reveal">
+                      ${p.gallery
+                        .map(
+                          (imgUrl, i) => `
+                            <button type="button" class="gallery-strip-card" data-lightbox="${imgUrl}" aria-label="View image ${i + 1}">
+                              <img src="${imgUrl}" alt="${p.title} — Presentation ${i + 1}" loading="lazy" />
+                            </button>
+                          `
+                        )
+                        .join("")}
+                    </div>
+                  `
+                  : `
+                    <div class="gallery-pair scroll-reveal">
+                      ${p.gallery
+                        .map(
+                          (imgUrl, i) => `
+                            <button type="button" class="gallery-image-card is-square" data-lightbox="${imgUrl}" aria-label="View image ${i + 1}">
+                              <img src="${imgUrl}" alt="${p.title} — Design ${i + 1}" loading="lazy" />
+                            </button>
+                          `
+                        )
+                        .join("")}
+                    </div>
+                  `
+                : ""
+            }
+
+            ${
+              p.highlights
+                ? `
+                  <div class="gallery-pair scroll-reveal">
+                    ${p.highlights
+                      .map(
+                        (h) => `
+                          <div class="gallery-tile">
+                            <h4>${h.title}</h4>
+                            <p>${h.text}</p>
+                          </div>
+                        `
+                      )
+                      .join("")}
+                  </div>
+                `
+                : ""
+            }
+
+            <div class="gallery-tile scroll-reveal" style="min-height:140px">
+              <h4>Color System</h4>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px">
+                ${p.palette
+                  .map(
+                    (hex) => `
+                      <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--border-soft)">
+                        <span style="width:16px;height:16px;border-radius:50%;background:${hex};display:inline-block;border:1px solid rgba(255,255,255,0.2)"></span>
+                        <span style="font-size:12px;letter-spacing:0.06em">${hex.toUpperCase()}</span>
+                      </div>
+                    `
+                  )
+                  .join("")}
+              </div>
+            </div>
+
+            <a href="#project/${next.slug}" class="next-project scroll-reveal">
+              <div>
+                <div class="next-project-label">NEXT PROJECT</div>
+                <div class="next-project-title">${next.title}</div>
+              </div>
+              <span class="browser-arrow" style="font-size:30px">↗</span>
+            </a>
+          </div>
+        </div>
+        ${renderFooter()}
+      </section>
+    `;
+    observeReveals();
+    appEl.querySelectorAll("[data-lightbox]").forEach((btn) => {
+      btn.addEventListener("click", () => openLightbox(btn.dataset.lightbox));
+    });
+  }
+
+  /* ---------------- In-Page Image Lightbox ---------------- */
+  function openLightbox(src) {
+    let dlg = document.getElementById("lightbox-modal");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "lightbox-modal";
+      dlg.className = "lightbox-modal";
+      dlg.innerHTML = `<button type="button" class="lightbox-close" aria-label="Close">CLOSE ×</button><div class="lightbox-scroll"><img id="lightbox-img" alt="Project design preview" /></div>`;
+      document.body.appendChild(dlg);
+      dlg.querySelector(".lightbox-close").addEventListener("click", () => dlg.close());
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    }
+    dlg.querySelector("#lightbox-img").src = src;
+    dlg.showModal();
+  }
+  function setActiveNav(route) {
+    document.querySelectorAll("[data-nav]").forEach((el) => {
+      el.classList.toggle("is-active", el.dataset.nav === route);
+    });
+  }
+
+  function renderRoute() {
+    const hash = (location.hash || "#work").replace(/^#/, "");
+    const [route, param] = hash.split("/");
+
+    const routeLabels = {
+      work: ["BRAND & SOCIAL", "Work"],
+      logos: ["LOGOS & MARKS", "Logos"],
+      digital: ["UI & WEBSITES", "UI & Apps"],
+      about: ["PROFILE", "About"],
+      archive: ["DESIGN INDEX", "Playground"],
+      project: ["CASE STUDY", "Project"]
+    };
+
+    const doSwap = () => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (route === "logos") {
+        setActiveNav("logos");
+        renderLogosView();
+      } else if (route === "digital") {
+        setActiveNav("digital");
+        renderDigitalView();
+      } else if (route === "about") {
+        setActiveNav("about");
+        renderAboutView();
+      } else if (route === "archive") {
+        setActiveNav("archive");
+        renderArchiveView();
+      } else if (route === "project" && param) {
+        setActiveNav("work");
+        renderProjectView(param);
+      } else {
+        setActiveNav("work");
+        renderWorkView();
+      }
+    };
+
+    if (isFirstRender) {
+      isFirstRender = false;
+      doSwap();
+      return;
+    }
+
+    const [eyebrow, title] = routeLabels[route] || routeLabels.work;
+    curtainEyebrow.textContent = eyebrow;
+    curtainTitle.textContent = title;
+    curtainEl.classList.add("is-active");
+    setTimeout(() => {
+      doSwap();
+      setTimeout(() => curtainEl.classList.remove("is-active"), 180);
+    }, 220);
+  }
+
+  window.addEventListener("hashchange", renderRoute);
+  window.addEventListener("keydown", (e) => {
+    const isWork = !location.hash || location.hash === "#work";
+    if (!isWork || contactModal.open) return;
+    if (e.key === "ArrowRight") stepDeck(1);
+    if (e.key === "ArrowLeft") stepDeck(-1);
+  });
+
+  renderRoute();
+  runPreloader();
+})();
