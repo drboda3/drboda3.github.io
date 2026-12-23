@@ -5,9 +5,9 @@
 window.PROFILE = {
   fullName: "Abdelrahman Mohamed Hassan",
   shortName: "Abdelrahman Hassan",
-  arabicName: "عبد الرحمن محمد حسن",
-  monogram: "AH+",
-  title: "Senior Visual Graphic Designer | Brand Identity & AI Creative Director",
+  arabicName: "عبدالرحمن محمد",
+  monogram: "AM",
+  title: "AI Visual Designer & Digital Creator",
   location: "El-Mahalla El-Kubra, Egypt",
   avatar: "https://pps.services.adobe.com/api/profile/56D6CFE6586E0F5C0A495CC2@AdobeID/image/fe3c0342-5ddd-4fd4-8961-8f5be7bf62ce/276",
   phone: "+20 155 244 4895",
