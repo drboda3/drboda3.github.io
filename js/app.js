@@ -220,7 +220,8 @@
           <div class="work-switch">
             <a href="#work" class="is-current">BRAND &amp; SOCIAL <span class="count">${brandProjects.length}</span></a>
             <a href="#logos">LOGOS <span class="count">${logoProjects.length}</span></a>
-            <a href="#digital">UI &amp; APPS <span class="count">${digitalProjects.length}</span> ↗</a>
+            <a href="#digital">UI &amp; APPS <span class="count">${digitalProjects.length}</span></a>
+            <a href="#reels">REELS <span class="count">2</span></a>
           </div>
         </div>
 
@@ -464,6 +465,57 @@
                     <span class="browser-arrow">↗</span>
                   </div>
                 </a>
+              `
+            )
+            .join("")}
+        </div>
+        ${renderFooter()}
+      </section>
+    `;
+    observeReveals();
+  }
+
+  /* ---------------- #reels View (Video Reels Showcase) ---------------- */
+  function renderReelsView() {
+    const reels = [
+      {
+        title: "Abdelrahman — Futurebass Reel",
+        tag: "AI VISUAL & MOTION REEL",
+        year: "2026",
+        src: "assets/reels/abdelrahman-reel.mp4",
+        desc: "Dynamic visual identity motion reel crafted for high-impact social media storytelling."
+      },
+      {
+        title: "NEW BRAND — Campaign Reel",
+        tag: "BRANDING & COMMERCIAL REEL",
+        year: "2026",
+        src: "assets/reels/new-brand-reel.mp4",
+        desc: "Fast-paced promotional reel blending bold art direction, typography, and product energy."
+      }
+    ];
+
+    appEl.innerHTML = `
+      <section class="page">
+        <div class="page-eyebrow">MOTION &amp; VIDEO / REELS</div>
+        <h1 class="page-title">Selected <em>reels.</em></h1>
+        <p class="page-subtitle">Short-form vertical reels, AI visual motion, and campaign edits built for scroll-stopping impact.</p>
+
+        <div class="section-count">${reels.length} REELS</div>
+
+        <div class="reels-grid">
+          ${reels
+            .map(
+              (r) => `
+                <article class="reel-card scroll-reveal">
+                  <div class="reel-player">
+                    <video src="${r.src}" controls playsinline preload="metadata"></video>
+                  </div>
+                  <div class="reel-body">
+                    <div class="browser-cat">${r.tag} · ${r.year}</div>
+                    <h2 class="browser-title">${r.title}</h2>
+                    <p class="reel-desc">${r.desc}</p>
+                  </div>
+                </article>
               `
             )
             .join("")}
@@ -849,6 +901,7 @@
       work: ["BRAND & SOCIAL", "Work"],
       logos: ["LOGOS & MARKS", "Logos"],
       digital: ["UI & WEBSITES", "UI & Apps"],
+      reels: ["MOTION & VIDEO", "Reels"],
       about: ["PROFILE", "About"],
       archive: ["DESIGN INDEX", "Playground"],
       project: ["CASE STUDY", "Project"]
@@ -863,6 +916,9 @@
       } else if (route === "digital") {
         setActiveNav("digital");
         renderDigitalView();
+      } else if (route === "reels") {
+        setActiveNav("reels");
+        renderReelsView();
       } else if (route === "about") {
         setActiveNav("about");
         renderAboutView();
