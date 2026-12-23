@@ -1101,6 +1101,61 @@ html[data-theme="light"] .deck-card {
   gap: clamp(18px, 2vw, 28px);
 }
 
+/* Reels Vertical 9:16 Grid */
+.reels-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  gap: clamp(24px, 3vw, 44px);
+}
+
+.reel-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  background: var(--surface);
+  transition: transform 0.35s var(--ease-out), border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+.reel-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 22px 54px rgba(139, 92, 246, 0.22);
+}
+
+.reel-player {
+  aspect-ratio: 9 / 16;
+  background: #090517;
+  overflow: hidden;
+}
+
+.reel-player video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.reel-body {
+  padding: 20px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reel-desc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+@media (max-width: 720px) {
+  .reels-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .archive-card {
   display: flex;
   flex-direction: column;
