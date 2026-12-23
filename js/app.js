@@ -180,7 +180,7 @@
     return `
       <footer class="site-footer">
         <span>${PROFILE.fullName.toUpperCase()} © 2026</span>
-        <span>IDENTITY · IMPACT · AI DIRECTION</span>
+        <span>AI VISUAL DESIGNER &amp; DIGITAL CREATOR</span>
         <a href="#work">BACK TO WORK ↑</a>
       </footer>
     `;
