@@ -3,7 +3,7 @@
    Covers: exact Behance covers (808x632)
    Inner Galleries: local high-res JPGs (from E:\new behance)
    + Behance CDN galleries for remaining projects.
-   16 BRAND & SOCIAL · 4 LOGOS · 4 UI & APPS
+   16 BRAND & SOCIAL · 4 LOGOS · 4 WEB & APPS
    ========================================================= */
 
 window.PROJECTS = [
@@ -487,7 +487,7 @@ window.PROJECTS = [
     tags: ["Arabic Typography", "Logo Design", "Identity"]
   },
 
-  // ---------- UI & APPS (4) ----------
+  // ---------- WEB & APPS (4) ----------
   {
     slug: "motalim-education-app",
     collection: "digital",
