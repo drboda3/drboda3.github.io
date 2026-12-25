@@ -221,7 +221,7 @@
             <a href="#work" class="is-current">BRAND &amp; SOCIAL <span class="count">${brandProjects.length}</span></a>
             <a href="#logos">LOGOS <span class="count">${logoProjects.length}</span></a>
             <a href="#digital">UI &amp; APPS <span class="count">${digitalProjects.length}</span></a>
-            <a href="#reels">REELS <span class="count">2</span></a>
+            <a href="#reels">REELS <span class="count">3</span></a>
           </div>
         </div>
 
@@ -491,6 +491,13 @@
         year: "2026",
         src: "assets/reels/new-brand-reel.mp4",
         desc: "Fast-paced promotional reel blending bold art direction, typography, and product energy."
+      },
+      {
+        title: "Featured Reel 03",
+        tag: "AI VISUAL & MOTION REEL",
+        year: "2026",
+        src: "assets/reels/reel-03.mp4",
+        desc: "Creative vertical reel designed for high engagement and dynamic visual storytelling."
       }
     ];
 
