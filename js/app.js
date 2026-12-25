@@ -550,7 +550,7 @@
     });
   }
 
-  /* ---------------- #digital View (UI & Apps) ---------------- */
+  /* ---------------- #digital View (Web & Apps) ---------------- */
   function renderDigitalView() {
     const categories = ["All", ...new Set(digitalProjects.map((p) => p.category))];
     const filtered = digitalFilter === "All" ? digitalProjects : digitalProjects.filter((p) => p.category === digitalFilter);
@@ -801,11 +801,6 @@
             <div class="tool-pills">
               ${(p.tags || []).map((t) => `<span class="tool-pill">${t}</span>`).join("")}
             </div>
-            ${
-              (!p.gallery || !p.gallery.length) && p.behanceUrl
-                ? `<a href="${p.behanceUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="width:fit-content;margin-top:8px">VIEW FULL PROJECT ON BEHANCE ↗</a>`
-                : ""
-            }
           </aside>
 
           <div class="project-gallery">
