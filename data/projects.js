@@ -499,7 +499,10 @@ window.PROJECTS = [
     role: "Visual & UI Designer",
     market: "Egypt & GCC",
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/3a632d219923335.Y3JvcCwyOTk5LDIzNDYsMCww.jpg",
-    behanceUrl: "https://www.behance.net/gallery/219923335/motalim-education-app",
+    galleryMode: "strip",
+    gallery: [
+      "assets/projects/motalim-education-app/strip.jpg"
+    ],
     description: "Clean mobile app presentation, store visual system, and intuitive educational interface design for Arabic learners.",
     palette: ["#111a26", "#29a8e0", "#cedc2a", "#f4f6f9"],
     tags: ["Mobile App", "UI Design", "EdTech"]
@@ -515,7 +518,10 @@ window.PROJECTS = [
     role: "Visual & UI Designer",
     market: "Egypt & GCC",
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/85fe8a219923407.Y3JvcCwyOTk5LDIzNDYsMCww.jpg",
-    behanceUrl: "https://www.behance.net/gallery/219923407/sahwa-delivery-app",
+    galleryMode: "strip",
+    gallery: [
+      "assets/projects/sahwa-delivery-app/strip.jpg"
+    ],
     description: "On-demand delivery app visual showcase combining bold identity cues with smooth ordering flows.",
     palette: ["#11181c", "#f5a623", "#cedc2a", "#f4f3ee"],
     tags: ["Mobile App", "UI Design", "Delivery"]
@@ -531,7 +537,10 @@ window.PROJECTS = [
     role: "Visual & Web Designer",
     market: "Egypt & GCC",
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/236a86219923055.Y3JvcCwyOTk5LDIzNDYsMCww.jpg",
-    behanceUrl: "https://www.behance.net/gallery/219923055/Meamar-Real-Estate-Website",
+    galleryMode: "strip",
+    gallery: [
+      "assets/projects/meamar-real-estate-website/strip.jpg"
+    ],
     description: "Modern real estate website visual direction highlighting flagship developments, floorplans, and lead capture.",
     palette: ["#14171a", "#d4a359", "#cedc2a", "#f4f3ee"],
     tags: ["Website", "UI Design", "Real Estate"]
@@ -547,7 +556,10 @@ window.PROJECTS = [
     role: "Visual & Web Designer",
     market: "GCC",
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/65bc51219922685.Y3JvcCwyOTk5LDIzNDYsMCww.jpg",
-    behanceUrl: "https://www.behance.net/gallery/219922685/Eventsphere-website",
+    galleryMode: "strip",
+    gallery: [
+      "assets/projects/eventsphere-website/strip.jpg"
+    ],
     description: "Dynamic event management website presentation featuring bold editorial hierarchy and interactive discovery cards.",
     palette: ["#14121c", "#e03c95", "#cedc2a", "#f4f3ee"],
     tags: ["Website", "UI Design", "Events"]
