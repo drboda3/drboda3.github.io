@@ -523,6 +523,7 @@
                 <article class="reel-card scroll-reveal">
                   <div class="reel-player">
                     <video src="${r.src}" controls playsinline preload="metadata"></video>
+                    <button type="button" class="reel-play-overlay" aria-label="Play video"><span>▶</span></button>
                   </div>
                   <div class="reel-body">
                     <div class="browser-cat">${r.tag} · ${r.year}</div>
@@ -538,6 +539,15 @@
       </section>
     `;
     observeReveals();
+    appEl.querySelectorAll(".reel-player").forEach((box) => {
+      const vid = box.querySelector("video");
+      const btn = box.querySelector(".reel-play-overlay");
+      if (!vid || !btn) return;
+      btn.addEventListener("click", () => vid.play().catch(() => {}));
+      vid.addEventListener("play", () => btn.classList.add("is-hidden"));
+      vid.addEventListener("pause", () => btn.classList.remove("is-hidden"));
+      vid.addEventListener("ended", () => btn.classList.remove("is-hidden"));
+    });
   }
 
   /* ---------------- #digital View (UI & Apps) ---------------- */
@@ -881,25 +891,69 @@
       </section>
     `;
     observeReveals();
+    const galleryList = p.gallery && p.gallery.length ? p.gallery : [];
     appEl.querySelectorAll("[data-lightbox]").forEach((btn) => {
-      btn.addEventListener("click", () => openLightbox(btn.dataset.lightbox));
+      btn.addEventListener("click", () => openLightbox(btn.dataset.lightbox, galleryList));
     });
   }
 
-  /* ---------------- In-Page Image Lightbox ---------------- */
-  function openLightbox(src) {
+  /* ---------------- Upgraded In-Page Lightbox (Prev/Next/Keys/Swipe) ---------------- */
+  let lbList = [];
+  let lbIdx = 0;
+
+  function openLightbox(src, list) {
     let dlg = document.getElementById("lightbox-modal");
     if (!dlg) {
       dlg = document.createElement("dialog");
       dlg.id = "lightbox-modal";
       dlg.className = "lightbox-modal";
-      dlg.innerHTML = `<button type="button" class="lightbox-close" aria-label="Close">CLOSE ×</button><div class="lightbox-scroll"><img id="lightbox-img" alt="Project design preview" /></div>`;
+      dlg.innerHTML = `
+        <button type="button" class="lightbox-close" aria-label="Close">CLOSE ×</button>
+        <button type="button" class="lb-nav lb-prev" id="drb-lb-prev" aria-label="Previous">‹</button>
+        <button type="button" class="lb-nav lb-next" id="drb-lb-next" aria-label="Next">›</button>
+        <div class="lb-counter" id="drb-lb-counter"></div>
+        <div class="lightbox-scroll"><img id="lightbox-img" alt="Project design preview" /></div>
+      `;
       document.body.appendChild(dlg);
+      const prevBtn = dlg.querySelector("#drb-lb-prev");
+      const nextBtn = dlg.querySelector("#drb-lb-next");
       dlg.querySelector(".lightbox-close").addEventListener("click", () => dlg.close());
+      prevBtn.addEventListener("click", (e) => { e.stopPropagation(); stepLb(-1); });
+      nextBtn.addEventListener("click", (e) => { e.stopPropagation(); stepLb(1); });
       dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      let tx = null;
+      dlg.addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+      dlg.addEventListener("touchend", (e) => {
+        if (tx === null) return;
+        const dx = e.changedTouches[0].clientX - tx;
+        if (Math.abs(dx) > 45) stepLb(dx < 0 ? 1 : -1);
+        tx = null;
+      }, { passive: true });
+      window.addEventListener("keydown", (e) => {
+        if (!dlg.open) return;
+        if (e.key === "ArrowRight") stepLb(1);
+        if (e.key === "ArrowLeft") stepLb(-1);
+      });
     }
-    dlg.querySelector("#lightbox-img").src = src;
+    lbList = Array.isArray(list) && list.length ? list : [src];
+    lbIdx = Math.max(0, lbList.indexOf(src));
+    renderLb(dlg);
     dlg.showModal();
+  }
+
+  function renderLb(dlg) {
+    dlg.querySelector("#lightbox-img").src = lbList[lbIdx];
+    const multi = lbList.length > 1;
+    dlg.querySelector("#drb-lb-prev").classList.toggle("is-hidden", !multi);
+    dlg.querySelector("#drb-lb-next").classList.toggle("is-hidden", !multi);
+    dlg.querySelector("#drb-lb-counter").textContent = multi ? `${lbIdx + 1} / ${lbList.length}` : "";
+  }
+
+  function stepLb(dir) {
+    const dlg = document.getElementById("lightbox-modal");
+    if (!dlg || lbList.length < 2) return;
+    lbIdx = (lbIdx + dir + lbList.length) % lbList.length;
+    renderLb(dlg);
   }
   function setActiveNav(route) {
     document.querySelectorAll("[data-nav]").forEach((el) => {
@@ -978,6 +1032,34 @@
     if (e.key === "ArrowRight") stepDeck(1);
     if (e.key === "ArrowLeft") stepDeck(-1);
   });
+
+  // Scroll Progress Bar
+  const scrollBar = document.getElementById("scroll-progress");
+  window.addEventListener("scroll", () => {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    if (scrollBar && h > 0) scrollBar.style.width = `${Math.min(100, (window.scrollY / h) * 100)}%`;
+  }, { passive: true });
+
+  // Custom Desktop Cursor Pill ("VIEW" / "PLAY")
+  const cCursor = document.getElementById("custom-cursor");
+  if (cCursor && window.matchMedia("(hover: hover) and (min-width: 901px)").matches) {
+    const cLabel = cCursor.querySelector("span");
+    window.addEventListener("pointermove", (e) => {
+      cCursor.style.left = `${e.clientX}px`;
+      cCursor.style.top = `${e.clientY}px`;
+      const overReel = e.target.closest(".reel-player");
+      const overView = e.target.closest(".deck-card.is-active, .browser-card, .archive-card");
+      if (overReel) {
+        cLabel.textContent = "PLAY";
+        cCursor.classList.add("is-active");
+      } else if (overView) {
+        cLabel.textContent = "VIEW";
+        cCursor.classList.add("is-active");
+      } else {
+        cCursor.classList.remove("is-active");
+      }
+    });
+  }
 
   renderRoute();
   runPreloader();
