@@ -459,7 +459,10 @@ window.PROJECTS = [
     role: "Brand Identity Designer",
     market: "Egypt & GCC",
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/1a4346221184737.Y3JvcCwxOTk5LDE1NjQsMCww.png",
-    behanceUrl: "https://www.behance.net/gallery/221184737/sahwa-Logo-Brand-Identity",
+    galleryMode: "strip",
+    gallery: [
+      "assets/projects/sahwa-logo-identity/strip.jpg"
+    ],
     description: "Modern logo and brand identity designed to pair seamlessly with the Sahwa delivery platform and digital channels.",
     palette: ["#11181c", "#f5a623", "#cedc2a", "#f4f3ee"],
     tags: ["Logo Design", "Brand Identity", "Digital"]
@@ -475,7 +478,10 @@ window.PROJECTS = [
     role: "Brand Identity Designer",
     market: "Egypt & GCC",
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/9cbe44221184507.Y3JvcCwxOTk5LDE1NjQsMCww.png",
-    behanceUrl: "https://www.behance.net/gallery/221184507/-Logo-Brand-Identity",
+    galleryMode: "strip",
+    gallery: [
+      "assets/projects/dar-al-sahaba-identity/strip.jpg"
+    ],
     description: "Classic, balanced Arabic logo mark and visual identity system built with expressive typographic structure.",
     palette: ["#181410", "#c8a15a", "#2f4f4f", "#f6f2eb"],
     tags: ["Arabic Typography", "Logo Design", "Identity"]
