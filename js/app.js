@@ -220,7 +220,7 @@
           <div class="work-switch">
             <a href="#work" class="is-current">BRAND &amp; SOCIAL <span class="count">${brandProjects.length}</span></a>
             <a href="#logos">LOGOS <span class="count">${logoProjects.length}</span></a>
-            <a href="#digital">UI &amp; APPS <span class="count">${digitalProjects.length}</span></a>
+            <a href="#digital">WEB &amp; APPS <span class="count">${digitalProjects.length}</span></a>
             <a href="#reels">REELS <span class="count">4</span></a>
           </div>
         </div>
@@ -557,7 +557,7 @@
 
     appEl.innerHTML = `
       <section class="page">
-        <div class="page-eyebrow">UI, APPS &amp; WEBSITES</div>
+        <div class="page-eyebrow">WEBSITES &amp; MOBILE APPS</div>
         <h1 class="page-title">Digital <em>experiences.</em></h1>
         <p class="page-subtitle">Websites, mobile apps, and digital interface systems. Brand identity translated cleanly into interactive products.</p>
 
@@ -776,7 +776,7 @@
     const p = PROJECTS[idx];
     const next = PROJECTS[(idx + 1) % PROJECTS.length];
     const backHash = p.collection === "digital" ? "#digital" : p.collection === "logos" ? "#logos" : "#work";
-    const backText = p.collection === "digital" ? "BACK TO UI & APPS" : p.collection === "logos" ? "BACK TO LOGOS" : "BACK TO SELECTED WORK";
+    const backText = p.collection === "digital" ? "BACK TO WEB & APPS" : p.collection === "logos" ? "BACK TO LOGOS" : "BACK TO SELECTED WORK";
 
     appEl.innerHTML = `
       <section class="page">
@@ -968,7 +968,7 @@
     const routeLabels = {
       work: ["BRAND & SOCIAL", "Work"],
       logos: ["LOGOS & MARKS", "Logos"],
-      digital: ["UI & WEBSITES", "UI & Apps"],
+      digital: ["WEB & APPS", "Web & Apps"],
       reels: ["MOTION & VIDEO", "Reels"],
       about: ["PROFILE", "About"],
       archive: ["DESIGN INDEX", "Playground"],
