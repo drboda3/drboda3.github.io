@@ -501,7 +501,9 @@ window.PROJECTS = [
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/3a632d219923335.Y3JvcCwyOTk5LDIzNDYsMCww.jpg",
     galleryMode: "strip",
     gallery: [
-      "assets/projects/motalim-education-app/strip.jpg"
+      "assets/projects/motalim-education-app/01.jpg",
+      "assets/projects/motalim-education-app/02.jpg",
+      "assets/projects/motalim-education-app/03.jpg"
     ],
     description: "Clean mobile app presentation, store visual system, and intuitive educational interface design for Arabic learners.",
     palette: ["#111a26", "#29a8e0", "#cedc2a", "#f4f6f9"],
@@ -520,7 +522,9 @@ window.PROJECTS = [
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/85fe8a219923407.Y3JvcCwyOTk5LDIzNDYsMCww.jpg",
     galleryMode: "strip",
     gallery: [
-      "assets/projects/sahwa-delivery-app/strip.jpg"
+      "assets/projects/sahwa-delivery-app/01.jpg",
+      "assets/projects/sahwa-delivery-app/02.jpg",
+      "assets/projects/sahwa-delivery-app/03.jpg"
     ],
     description: "On-demand delivery app visual showcase combining bold identity cues with smooth ordering flows.",
     palette: ["#11181c", "#f5a623", "#cedc2a", "#f4f3ee"],
@@ -539,7 +543,10 @@ window.PROJECTS = [
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/236a86219923055.Y3JvcCwyOTk5LDIzNDYsMCww.jpg",
     galleryMode: "strip",
     gallery: [
-      "assets/projects/meamar-real-estate-website/strip.jpg"
+      "assets/projects/meamar-real-estate-website/01.jpg",
+      "assets/projects/meamar-real-estate-website/02.jpg",
+      "assets/projects/meamar-real-estate-website/03.jpg",
+      "assets/projects/meamar-real-estate-website/04.jpg"
     ],
     description: "Modern real estate website visual direction highlighting flagship developments, floorplans, and lead capture.",
     palette: ["#14171a", "#d4a359", "#cedc2a", "#f4f3ee"],
@@ -558,7 +565,9 @@ window.PROJECTS = [
     image: "https://mir-s3-cdn-cf.behance.net/projects/808/65bc51219922685.Y3JvcCwyOTk5LDIzNDYsMCww.jpg",
     galleryMode: "strip",
     gallery: [
-      "assets/projects/eventsphere-website/strip.jpg"
+      "assets/projects/eventsphere-website/01.jpg",
+      "assets/projects/eventsphere-website/02.jpg",
+      "assets/projects/eventsphere-website/03.jpg"
     ],
     description: "Dynamic event management website presentation featuring bold editorial hierarchy and interactive discovery cards.",
     palette: ["#14121c", "#e03c95", "#cedc2a", "#f4f3ee"],
