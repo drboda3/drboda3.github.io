@@ -208,6 +208,19 @@
     return [makeRow(0), makeRow(6), makeRow(12)].join("");
   }
 
+  function renderWorkSwitch(active) {
+    return `
+      <div class="work-switch-wrap ${active === "work" ? "" : "is-page-switch"}">
+        <div class="work-switch">
+          <a href="#work" class="${active === "work" ? "is-current" : ""}">BRAND &amp; SOCIAL <span class="count">${brandProjects.length}</span></a>
+          <a href="#logos" class="${active === "logos" ? "is-current" : ""}">LOGOS <span class="count">${logoProjects.length}</span></a>
+          <a href="#digital" class="${active === "digital" ? "is-current" : ""}">WEB &amp; APPS <span class="count">${digitalProjects.length}</span></a>
+          <a href="#reels" class="${active === "reels" ? "is-current" : ""}">REELS <span class="count">5</span></a>
+        </div>
+      </div>
+    `;
+  }
+
   function renderWorkView() {
     const p = brandProjects[activeDeckIndex];
     appEl.innerHTML = `
@@ -216,14 +229,7 @@
           ${renderMistRows()}
         </div>
 
-        <div class="work-switch-wrap">
-          <div class="work-switch">
-            <a href="#work" class="is-current">BRAND &amp; SOCIAL <span class="count">${brandProjects.length}</span></a>
-            <a href="#logos">LOGOS <span class="count">${logoProjects.length}</span></a>
-            <a href="#digital">WEB &amp; APPS <span class="count">${digitalProjects.length}</span></a>
-            <a href="#reels">REELS <span class="count">5</span></a>
-          </div>
-        </div>
+        ${renderWorkSwitch("work")}
 
         <div class="deck-viewport" id="deck-viewport">
           <div class="deck-track" id="deck-track">
@@ -445,6 +451,7 @@
   function renderLogosView() {
     appEl.innerHTML = `
       <section class="page">
+        ${renderWorkSwitch("logos")}
         <div class="page-eyebrow">LOGOS &amp; MONOGRAMS</div>
         <h1 class="page-title">Distinct <em>marks.</em></h1>
         <p class="page-subtitle">Dedicated logo designs and Arabic/English visual marks crafted for clarity, scalability, and lasting brand recall.</p>
@@ -517,6 +524,7 @@
 
     appEl.innerHTML = `
       <section class="page">
+        ${renderWorkSwitch("reels")}
         <div class="page-eyebrow">MOTION &amp; VIDEO / REELS</div>
         <h1 class="page-title">Selected <em>reels.</em></h1>
         <p class="page-subtitle">Short-form vertical reels, AI visual motion, and campaign edits built for scroll-stopping impact.</p>
@@ -564,6 +572,7 @@
 
     appEl.innerHTML = `
       <section class="page">
+        ${renderWorkSwitch("digital")}
         <div class="page-eyebrow">WEBSITES &amp; MOBILE APPS</div>
         <h1 class="page-title">Digital <em>experiences.</em></h1>
         <p class="page-subtitle">Websites, mobile apps, and digital interface systems. Brand identity translated cleanly into interactive products.</p>
