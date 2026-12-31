@@ -286,6 +286,7 @@
     const cards = document.querySelectorAll(".deck-card");
     const total = cards.length;
     if (!total) return;
+    const mobile = isMobileViewport();
 
     cards.forEach((card, idx) => {
       let delta = idx - activeDeckIndex;
@@ -294,21 +295,36 @@
 
       const abs = Math.abs(delta);
       const sign = delta === 0 ? 0 : delta > 0 ? 1 : -1;
-      const tx = delta === 0 ? 0 : sign * (135 + (abs - 1) * 95);
-      const ty = abs === 0 ? -8 : abs * 14;
-      const tz = abs === 0 ? 40 : -abs * 175;
-      const rotY = -delta * 20;
-      const rotZ = delta * 1.4;
-      const scale = abs === 0 ? 1.03 : Math.max(0.64, 0.9 - (abs - 1) * 0.08);
-      const opacity = abs > 3 ? 0 : abs === 0 ? 1 : Math.max(0.24, 0.8 - (abs - 1) * 0.24);
-      const mobile = isMobileViewport();
-      const blur = mobile || abs === 0 ? 0 : Math.min(4, abs * 1.3);
 
-      card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${scale})`;
-      card.style.zIndex = String(100 - abs);
-      card.style.opacity = String(opacity);
-      card.style.filter =
-        abs === 0 ? "none" : mobile ? `brightness(${Math.max(0.55, 0.85 - abs * 0.14)})` : `blur(${blur}px) brightness(${Math.max(0.45, 0.82 - abs * 0.14)})`;
+      if (abs === 0) {
+        // Active card pulls upright and forward out of the diagonal isometric stack
+        card.style.transform = mobile
+          ? `translate3d(0px, -6px, 90px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1.03)`
+          : `translate3d(0px, -10px, 120px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1.06)`;
+        card.style.zIndex = "200";
+        card.style.opacity = "1";
+        card.style.filter = "none";
+      } else {
+        // Diagonal bottom-left -> top-right isometric stack (inspired by Kareem's deck)
+        const baseStep = mobile ? 56 : 128;
+        const tightStep = mobile ? 22 : 42;
+        const distX = baseStep + (abs - 1) * tightStep;
+        const distY = (mobile ? 40 : 62) + (abs - 1) * (mobile ? 16 : 26);
+        const tx = sign * distX;
+        const ty = -sign * distY;
+        const tz = -abs * (mobile ? 62 : 92);
+        const rotY = mobile ? -24 : -32;
+        const rotX = mobile ? 7 : 9;
+        const rotZ = mobile ? -4 : -5;
+        const scale = Math.max(0.68, (mobile ? 0.84 : 0.88) - (abs - 1) * 0.045);
+        const maxVisible = mobile ? 3 : 5;
+        const opacity = abs > maxVisible ? 0 : Math.max(0.18, 0.92 - (abs - 1) * 0.16);
+
+        card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${rotY}deg) rotateX(${rotX}deg) rotateZ(${rotZ}deg) scale(${scale})`;
+        card.style.zIndex = String(150 - abs);
+        card.style.opacity = String(opacity);
+        card.style.filter = `brightness(${Math.max(0.62, 0.92 - (abs - 1) * 0.08)})`;
+      }
       card.classList.toggle("is-active", delta === 0);
     });
 
@@ -588,22 +604,24 @@
 
         <div class="section-count">${filtered.length} SELECTED PROJECTS</div>
 
-        <div class="digital-grid">
+        <div class="digital-grid digital-grid-clean">
           ${filtered
             .map(
               (p) => `
-                <a href="#project/${p.slug}" class="browser-card scroll-reveal">
-                  <div class="browser-bar">
-                    <span class="browser-dots"><i></i><i></i><i></i></span>
-                    <span class="browser-url">${p.category} · ${p.year}</span>
+                <a href="#project/${p.slug}" class="digital-card-clean scroll-reveal">
+                  <div class="digital-frame">
+                    <span class="digital-dots" aria-hidden="true">● ● ●</span>
+                    <div class="digital-shot">${window.renderArtwork(p)}</div>
                   </div>
-                  <div class="browser-media">${window.renderArtwork(p)}</div>
-                  <div class="browser-body">
-                    <div>
-                      <div class="browser-cat">${p.eyebrow} · ${p.year}</div>
-                      <h2 class="browser-title">${p.title}</h2>
+                  <div class="digital-info">
+                    <div class="digital-title-row">
+                      <h2 class="digital-title">${p.title}</h2>
+                      <span class="digital-arrow">↗</span>
                     </div>
-                    <span class="browser-arrow">↗</span>
+                    <div class="digital-meta-row">
+                      <span>${p.category} · ${p.year}</span>
+                      <span class="digital-cta">VIEW CASE STUDY</span>
+                    </div>
                   </div>
                 </a>
               `
