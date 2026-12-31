@@ -636,6 +636,11 @@ html[data-theme="light"] .work-switch a:not(.is-current) {
   pointer-events: none;
 }
 
+.work-switch-wrap.is-page-switch {
+  padding-top: 0;
+  margin-bottom: 28px;
+}
+
 .work-switch {
   pointer-events: auto;
   display: inline-flex;
@@ -2113,8 +2118,44 @@ html[data-theme="light"] .deck-card {
   .gallery-pair {
     grid-template-columns: 1fr;
   }
+  .wordmark-logo img {
+    height: 48px;
+  }
+  .shell {
+    padding: 14px var(--pad-x) 10px;
+  }
+  .work-switch-wrap {
+    padding-top: 78px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .work-switch-wrap.is-page-switch {
+    padding-top: 0;
+    margin-bottom: 20px;
+  }
+  .work-switch {
+    padding: 3px;
+    gap: 2px;
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .work-switch::-webkit-scrollbar {
+    display: none;
+  }
+  .work-switch a,
+  .work-switch button {
+    padding: 6px 9px;
+    font-size: 9px;
+    gap: 4px;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+  .work-switch span.count {
+    font-size: 8.5px;
+  }
   .page {
-    padding-top: 120px;
+    padding-top: 84px;
   }
 }
 
