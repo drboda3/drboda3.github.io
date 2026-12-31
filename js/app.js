@@ -364,28 +364,40 @@
     positionDeckCards();
   }
 
+  let workAbort = null;
+
   function bindWorkInteractions() {
+    if (workAbort) workAbort.abort();
+    workAbort = new AbortController();
+    const sig = workAbort.signal;
+
     const stage = document.getElementById("work-stage");
     const viewport = document.getElementById("deck-viewport");
     const prevBtn = document.getElementById("deck-prev");
     const nextBtn = document.getElementById("deck-next");
     const mistBtn = document.getElementById("mist-toggle");
     const mist = document.getElementById("brand-mist");
+    if (!stage || !viewport) return;
 
-    prevBtn.addEventListener("click", () => {
+    // Prevent accidental native image dragging on desktop
+    viewport.querySelectorAll("img").forEach((img) => {
+      img.setAttribute("draggable", "false");
+    });
+
+    prevBtn?.addEventListener("click", () => {
       stepDeck(-1);
       pauseAutoPlayTemporarily(2400);
-    });
-    nextBtn.addEventListener("click", () => {
+    }, { signal: sig });
+    nextBtn?.addEventListener("click", () => {
       stepDeck(1);
       pauseAutoPlayTemporarily(2400);
-    });
+    }, { signal: sig });
 
-    mistBtn.addEventListener("click", () => {
+    mistBtn?.addEventListener("click", () => {
       mistPaused = !mistPaused;
-      mist.classList.toggle("is-paused", mistPaused);
+      mist?.classList.toggle("is-paused", mistPaused);
       mistBtn.textContent = mistPaused ? "▶ RESUME MARKS" : "II PAUSE MARKS";
-    });
+    }, { signal: sig });
 
     stage.addEventListener(
       "wheel",
@@ -398,65 +410,102 @@
         arcPos = ((arcPos + delta) % total + total) % total;
         positionDeckCards();
       },
-      { passive: false }
+      { passive: false, signal: sig }
     );
 
+    const DRAG_THRESHOLD = 14;
+    let activePointerId = null;
     let startX = null;
+    let startY = null;
     let lastX = null;
     let moved = false;
+    let downCard = null;
+    let lastOpenAt = 0;
+
+    function openCardProject(card) {
+      if (!card || !card.dataset.slug) return;
+      const now = Date.now();
+      if (now - lastOpenAt < 350) return;
+      lastOpenAt = now;
+      stopAutoPlay();
+      location.hash = `#project/${card.dataset.slug}`;
+    }
+
+    function resetDrag() {
+      activePointerId = null;
+      startX = null;
+      startY = null;
+      lastX = null;
+      downCard = null;
+      viewport.classList.remove("is-dragging");
+    }
+
     viewport.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+      activePointerId = e.pointerId;
       startX = e.clientX;
+      startY = e.clientY;
       lastX = e.clientX;
       moved = false;
+      downCard = e.target.closest(".deck-card");
       isUserInteracting = true;
       stopAutoPlay();
       viewport.classList.add("is-dragging");
-    });
+    }, { signal: sig });
+
     window.addEventListener("pointermove", (e) => {
-      if (startX === null) return;
-      const dx = e.clientX - lastX;
-      if (Math.abs(e.clientX - startX) > 6) moved = true;
+      if (activePointerId === null || e.pointerId !== activePointerId) return;
+      const totalDx = e.clientX - startX;
+      const totalDy = e.clientY - startY;
+      if (!moved && Math.hypot(totalDx, totalDy) > DRAG_THRESHOLD) {
+        moved = true;
+      }
+      if (moved) {
+        const dx = e.clientX - lastX;
+        const total = brandProjects.length;
+        const trackW = document.getElementById("deck-track")?.getBoundingClientRect().width || 280;
+        arcPos = ((arcPos - dx / trackW) % total + total) % total;
+        positionDeckCards();
+      }
       lastX = e.clientX;
-      const total = brandProjects.length;
-      const trackW = document.getElementById("deck-track")?.getBoundingClientRect().width || 280;
-      arcPos = ((arcPos - dx / trackW) % total + total) % total;
-      positionDeckCards();
-    });
-    window.addEventListener("pointerup", () => {
-      if (startX !== null) {
-        startX = null;
-        lastX = null;
-        viewport.classList.remove("is-dragging");
+    }, { signal: sig });
+
+    window.addEventListener("pointerup", (e) => {
+      if (activePointerId === null || e.pointerId !== activePointerId) return;
+      const tapCard = !moved ? downCard : null;
+      resetDrag();
+      if (tapCard) {
+        openCardProject(tapCard);
+      } else {
         pauseAutoPlayTemporarily(1600);
       }
-    });
-    viewport.addEventListener("pointercancel", () => {
-      startX = null;
-      lastX = null;
-      viewport.classList.remove("is-dragging");
-      pauseAutoPlayTemporarily(1600);
-    });
+    }, { signal: sig });
 
-    viewport.querySelectorAll(".deck-card").forEach((card) => {
-      card.addEventListener("click", () => {
-        if (moved) return;
-        stopAutoPlay();
-        location.hash = `#project/${card.dataset.slug}`;
-      });
-    });
+    window.addEventListener("pointercancel", (e) => {
+      if (activePointerId !== null && e.pointerId !== activePointerId) return;
+      resetDrag();
+      pauseAutoPlayTemporarily(1600);
+    }, { signal: sig });
+
+    // Keyboard / assistive fallback click handler
+    viewport.addEventListener("click", (e) => {
+      if (moved) return;
+      const card = e.target.closest(".deck-card");
+      if (card) openCardProject(card);
+    }, { signal: sig });
 
     // Pause smoothly on hover on desktop so user can click any card easily
     if (!isMobileViewport()) {
       viewport.addEventListener("pointerenter", () => {
         isUserInteracting = true;
         stopAutoPlay();
-      });
+      }, { signal: sig });
       viewport.addEventListener("pointerleave", () => {
         isUserInteracting = false;
-        if (startX === null) {
+        if (activePointerId === null) {
           startAutoPlay();
         }
-      });
+      }, { signal: sig });
     }
 
     // Start continuous silky arched glide
