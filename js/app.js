@@ -39,10 +39,18 @@
   let isUserInteracting = false;
   const isMobileViewport = () => window.matchMedia("(max-width: 768px)").matches;
 
+  let arcPos = 0;
+  let arcRafId = null;
+  let arcLastTime = 0;
+
   function stopAutoPlay() {
     if (autoPlayTimer) {
       clearInterval(autoPlayTimer);
       autoPlayTimer = null;
+    }
+    if (arcRafId) {
+      cancelAnimationFrame(arcRafId);
+      arcRafId = null;
     }
     if (autoResumeTimer) {
       clearTimeout(autoResumeTimer);
@@ -54,14 +62,26 @@
     stopAutoPlay();
     const isWork = !location.hash || location.hash === "#work";
     if (!isWork || isUserInteracting || document.hidden || contactModal.open) return;
-    autoPlayTimer = setInterval(() => {
-      if (isUserInteracting || document.hidden || contactModal.open) return;
+    arcLastTime = performance.now();
+    const tick = (now) => {
+      if (isUserInteracting || document.hidden || contactModal.open) {
+        arcRafId = null;
+        return;
+      }
       if (!document.getElementById("deck-track")) {
         stopAutoPlay();
         return;
       }
-      stepDeck(1);
-    }, 1200);
+      const dt = Math.min(0.05, (now - arcLastTime) / 1000);
+      arcLastTime = now;
+      const total = brandProjects.length;
+      if (total > 0) {
+        arcPos = (arcPos + dt * 0.34) % total;
+        positionDeckCards();
+      }
+      arcRafId = requestAnimationFrame(tick);
+    };
+    arcRafId = requestAnimationFrame(tick);
   }
 
   function pauseAutoPlayTemporarily(delayMs = 2400) {
@@ -283,69 +303,64 @@
   }
 
   function positionDeckCards() {
+    const track = document.getElementById("deck-track");
     const cards = document.querySelectorAll(".deck-card");
     const total = cards.length;
-    if (!total) return;
+    if (!total || !track) return;
     const mobile = isMobileViewport();
+    const cardW = track.getBoundingClientRect().width || (mobile ? 240 : 300);
+    const gap = cardW * (mobile ? 0.055 : 0.045);
+    const stride = cardW + gap;
 
     cards.forEach((card, idx) => {
-      let delta = idx - activeDeckIndex;
-      if (delta > total / 2) delta -= total;
-      if (delta < -total / 2) delta += total;
+      let d = ((idx - arcPos) % total + total) % total;
+      if (d > total / 2) d -= total;
 
-      const abs = Math.abs(delta);
-      const sign = delta === 0 ? 0 : delta > 0 ? 1 : -1;
+      const abs = Math.abs(d);
+      const tx = d * stride;
+      // Graceful curved arch ribbon (like the reference recording)
+      const ty = (d * d) * (mobile ? 11 : 13) - (mobile ? 14 : 26);
+      const tz = -abs * (mobile ? 16 : 24) - (d * d) * (mobile ? 7 : 10);
+      const rotZ = d * (mobile ? 2.4 : 3.0);
+      const rotY = -d * (mobile ? 4.2 : 5.2);
+      const scale = Math.max(0.88, 1 - abs * 0.025);
+      const isActive = abs < 0.5;
+      const visibleLimit = mobile ? 2.6 : 3.6;
+      const opacity = abs > visibleLimit + 0.6 ? 0 : abs > visibleLimit ? Math.max(0, 1 - (abs - visibleLimit) / 0.6) : 1;
 
-      if (abs === 0) {
-        // Active card pulls upright and forward out of the diagonal isometric stack
-        card.style.transform = mobile
-          ? `translate3d(0px, -6px, 90px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1.03)`
-          : `translate3d(0px, -10px, 120px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1.06)`;
-        card.style.zIndex = "200";
-        card.style.opacity = "1";
-        card.style.filter = "none";
-      } else {
-        // Diagonal bottom-left -> top-right isometric stack (inspired by Kareem's deck)
-        const baseStep = mobile ? 56 : 128;
-        const tightStep = mobile ? 22 : 42;
-        const distX = baseStep + (abs - 1) * tightStep;
-        const distY = (mobile ? 40 : 62) + (abs - 1) * (mobile ? 16 : 26);
-        const tx = sign * distX;
-        const ty = -sign * distY;
-        const tz = -abs * (mobile ? 62 : 92);
-        const rotY = mobile ? -24 : -32;
-        const rotX = mobile ? 7 : 9;
-        const rotZ = mobile ? -4 : -5;
-        const scale = Math.max(0.68, (mobile ? 0.84 : 0.88) - (abs - 1) * 0.045);
-        const maxVisible = mobile ? 3 : 5;
-        const opacity = abs > maxVisible ? 0 : Math.max(0.18, 0.92 - (abs - 1) * 0.16);
-
-        card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${rotY}deg) rotateX(${rotX}deg) rotateZ(${rotZ}deg) scale(${scale})`;
-        card.style.zIndex = String(150 - abs);
-        card.style.opacity = String(opacity);
-        card.style.filter = `brightness(${Math.max(0.62, 0.92 - (abs - 1) * 0.08)})`;
-      }
-      card.classList.toggle("is-active", delta === 0);
+      card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${scale})`;
+      card.style.zIndex = String(Math.round(200 - abs * 10));
+      card.style.opacity = String(opacity);
+      card.style.pointerEvents = opacity > 0.2 ? "auto" : "none";
+      card.style.filter = "none";
+      card.classList.toggle("is-active", isActive);
     });
 
-    const p = brandProjects[activeDeckIndex];
-    const counter = document.getElementById("deck-counter");
-    if (counter) counter.textContent = String(activeDeckIndex + 1).padStart(2, "0");
-    const eb = document.getElementById("info-eyebrow");
-    if (eb) eb.textContent = p.eyebrow;
-    const tt = document.getElementById("info-title");
-    if (tt) tt.textContent = p.title;
-    const ds = document.getElementById("info-desc");
-    if (ds) ds.textContent = p.description;
-    const sw = document.getElementById("info-swatches");
-    if (sw) sw.innerHTML = p.palette.map((hex) => `<span class="swatch" style="background:${hex}" title="${hex}"></span>`).join("");
-    const cta = document.getElementById("info-cta");
-    if (cta) cta.href = `#project/${p.slug}`;
+    const nearest = ((Math.round(arcPos) % total) + total) % total;
+    if (nearest !== activeDeckIndex || !document.getElementById("deck-counter")?.dataset.synced) {
+      activeDeckIndex = nearest;
+      const p = brandProjects[activeDeckIndex];
+      const counter = document.getElementById("deck-counter");
+      if (counter) {
+        counter.textContent = String(activeDeckIndex + 1).padStart(2, "0");
+        counter.dataset.synced = "1";
+      }
+      const eb = document.getElementById("info-eyebrow");
+      if (eb) eb.textContent = p.eyebrow;
+      const tt = document.getElementById("info-title");
+      if (tt) tt.textContent = p.title;
+      const ds = document.getElementById("info-desc");
+      if (ds) ds.textContent = p.description;
+      const sw = document.getElementById("info-swatches");
+      if (sw) sw.innerHTML = p.palette.map((hex) => `<span class="swatch" style="background:${hex}" title="${hex}"></span>`).join("");
+      const cta = document.getElementById("info-cta");
+      if (cta) cta.href = `#project/${p.slug}`;
+    }
   }
 
   function stepDeck(dir) {
     const total = brandProjects.length;
-    activeDeckIndex = (activeDeckIndex + dir + total) % total;
+    arcPos = ((Math.round(arcPos) + dir) % total + total) % total;
     positionDeckCards();
   }
 
@@ -375,21 +390,23 @@
     stage.addEventListener(
       "wheel",
       (e) => {
-        if (Math.abs(e.deltaY) < 8 && Math.abs(e.deltaX) < 8) return;
+        if (Math.abs(e.deltaY) < 4 && Math.abs(e.deltaX) < 4) return;
         e.preventDefault();
-        pauseAutoPlayTemporarily(2400);
-        if (wheelLock) return;
-        wheelLock = true;
-        stepDeck(e.deltaY + e.deltaX > 0 ? 1 : -1);
-        setTimeout(() => (wheelLock = false), 260);
+        pauseAutoPlayTemporarily(1800);
+        const total = brandProjects.length;
+        const delta = (e.deltaY + e.deltaX) * 0.0028;
+        arcPos = ((arcPos + delta) % total + total) % total;
+        positionDeckCards();
       },
       { passive: false }
     );
 
     let startX = null;
+    let lastX = null;
     let moved = false;
     viewport.addEventListener("pointerdown", (e) => {
       startX = e.clientX;
+      lastX = e.clientX;
       moved = false;
       isUserInteracting = true;
       stopAutoPlay();
@@ -397,69 +414,52 @@
     });
     window.addEventListener("pointermove", (e) => {
       if (startX === null) return;
-      if (Math.abs(e.clientX - startX) > 44) {
-        stepDeck(e.clientX < startX ? 1 : -1);
-        startX = e.clientX;
-        moved = true;
-      }
+      const dx = e.clientX - lastX;
+      if (Math.abs(e.clientX - startX) > 6) moved = true;
+      lastX = e.clientX;
+      const total = brandProjects.length;
+      const trackW = document.getElementById("deck-track")?.getBoundingClientRect().width || 280;
+      arcPos = ((arcPos - dx / trackW) % total + total) % total;
+      positionDeckCards();
     });
     window.addEventListener("pointerup", () => {
       if (startX !== null) {
         startX = null;
+        lastX = null;
         viewport.classList.remove("is-dragging");
-        pauseAutoPlayTemporarily(2200);
+        pauseAutoPlayTemporarily(1600);
       }
     });
     viewport.addEventListener("pointercancel", () => {
       startX = null;
+      lastX = null;
       viewport.classList.remove("is-dragging");
-      pauseAutoPlayTemporarily(2200);
+      pauseAutoPlayTemporarily(1600);
     });
 
     viewport.querySelectorAll(".deck-card").forEach((card) => {
       card.addEventListener("click", () => {
         if (moved) return;
-        const idx = Number(card.dataset.index);
-        if (idx === activeDeckIndex) {
-          stopAutoPlay();
-          location.hash = `#project/${card.dataset.slug}`;
-        } else {
-          activeDeckIndex = idx;
-          positionDeckCards();
-          pauseAutoPlayTemporarily(2400);
-        }
+        stopAutoPlay();
+        location.hash = `#project/${card.dataset.slug}`;
       });
     });
 
-    // Interactive magnetic 3D tilt + glossy sheen on desktop only
+    // Pause smoothly on hover on desktop so user can click any card easily
     if (!isMobileViewport()) {
       viewport.addEventListener("pointerenter", () => {
         isUserInteracting = true;
         stopAutoPlay();
       });
-      viewport.addEventListener("pointermove", (e) => {
-        if (startX !== null) return;
-        const active = viewport.querySelector(".deck-card.is-active");
-        if (!active) return;
-        const rect = viewport.getBoundingClientRect();
-        const nx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-        const ny = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-        const rx = -ny * 6;
-        const ry = nx * 8;
-        active.style.transform = `translate3d(${nx * 8}px, ${-8 + ny * 6}px, 48px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.035)`;
-        active.style.setProperty("--mx", `${50 + nx * 38}%`);
-        active.style.setProperty("--my", `${50 + ny * 38}%`);
-      });
       viewport.addEventListener("pointerleave", () => {
         isUserInteracting = false;
         if (startX === null) {
-          positionDeckCards();
           startAutoPlay();
         }
       });
     }
 
-    // Start smart auto-play when idle
+    // Start continuous silky arched glide
     startAutoPlay();
   }
 
