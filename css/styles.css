@@ -686,9 +686,10 @@ html[data-theme="light"] .work-switch a:not(.is-current) {
   align-items: center;
   justify-content: center;
   perspective: 1800px;
-  perspective-origin: 50% 48%;
+  perspective-origin: 50% 50%;
   cursor: grab;
   overflow: hidden;
+  touch-action: pan-y;
 }
 
 .deck-viewport.is-dragging {
@@ -697,7 +698,7 @@ html[data-theme="light"] .work-switch a:not(.is-current) {
 
 .deck-track {
   position: relative;
-  width: clamp(290px, 31vw, 470px);
+  width: clamp(235px, 21.5vw, 315px);
   aspect-ratio: 808 / 632;
   transform-style: preserve-3d;
 }
@@ -709,10 +710,15 @@ html[data-theme="light"] .work-switch a:not(.is-current) {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: var(--surface);
-  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.48);
-  transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.56s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease, border-color 0.35s ease, box-shadow 0.45s ease;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.25s ease, box-shadow 0.3s ease;
   will-change: transform, opacity;
   cursor: pointer;
+}
+
+.deck-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.54), 0 0 0 1px rgba(30, 192, 245, 0.45);
 }
 
 .deck-card::after {
@@ -788,14 +794,50 @@ html[data-theme="light"] .deck-card {
 /* Right Info Panel */
 .work-info {
   position: absolute;
-  right: var(--pad-x);
-  top: 50%;
-  transform: translateY(-46%);
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
   z-index: 15;
-  width: min(330px, 28vw);
+  width: min(680px, 90vw);
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: rgba(17, 10, 43, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+html[data-theme="light"] .work-info {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(17, 10, 43, 0.12);
+}
+
+.work-info .work-divider,
+.work-info .work-desc,
+.work-info .work-swatches {
+  display: none;
+}
+
+.work-info .work-title {
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 300px;
+}
+
+.work-info .work-eyebrow {
+  display: none;
+}
+
+.work-info .work-cta {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .work-eyebrow {
@@ -2203,7 +2245,7 @@ html[data-theme="light"] .deck-card {
     display: inline-flex;
   }
   .deck-track {
-    width: min(86vw, 380px);
+    width: min(64vw, 260px);
   }
   .work-counter {
     bottom: 84px;
