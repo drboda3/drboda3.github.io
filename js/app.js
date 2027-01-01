@@ -714,7 +714,6 @@
             <h1 class="page-title">Ideas with purpose. <em>Design with character.</em></h1>
             <p class="page-subtitle">${PROFILE.summary}</p>
             <div class="about-actions">
-              <a href="${PROFILE.links.cv}" target="_blank" rel="noopener noreferrer" class="btn-primary">DOWNLOAD CV ↗</a>
               <a href="${PROFILE.links.portfolio}" target="_blank" rel="noopener noreferrer" class="btn-outline">LINKTREE ↗</a>
               <a href="${PROFILE.links.linkedin}" target="_blank" rel="noopener noreferrer" class="btn-outline">LINKEDIN ↗</a>
             </div>
